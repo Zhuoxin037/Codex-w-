@@ -1,6 +1,7 @@
 {
   "values": [
     "fallendream:core/load",
+    "fallendream:internal/hurt/guard_load",
     "naturewind:load",
     "fallendream:equipment/sword/sickle_dreams/sweep/load",
     "fallendream:equipment/bow/cold_crow/model/load",

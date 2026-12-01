@@ -12,5 +12,5 @@ scoreboard players operation #next bs.next += #now bs.clock
 $data modify storage fallendream:b_staff casts."$(owner)"."$(cast)"."$(uuid)" set value {count:0,next:0}
 $execute store result storage fallendream:b_staff casts."$(owner)"."$(cast)"."$(uuid)".count int 1 run scoreboard players get #count bs.hits
 $execute store result storage fallendream:b_staff casts."$(owner)"."$(cast)"."$(uuid)".next int 1 run scoreboard players get #next bs.next
-$execute store success score @s bs.ok run damage @s $(amount) fallendream:b_staff_magic by @e[tag=sd.bs.source,distance=0..,limit=1]
+$execute store success score @s bs.ok run function fallendream:internal/hurt/enemy_hit {target:"@s",amount:"$(amount)",type:"fallendream:b_staff_magic",tail:" by @e[tag=sd.bs.source,distance=0..,limit=1]",dedup:"0"}
 execute if score @s bs.ok matches 1 run function fallendream:equipment/tool/retro_shine/from_entity {source:"@e[tag=sd.bs.source,distance=0..,limit=1]"}

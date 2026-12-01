@@ -1,5 +1,6 @@
 {
   "values": [
+    "fallendream:internal/hurt/guard_tick",
     "fallendream:core/tick",
     "naturewind:tick",
     "fallendream:equipment/sword/sickle_dreams/sweep/tick",

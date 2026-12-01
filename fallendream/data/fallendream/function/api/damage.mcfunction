@@ -14,23 +14,24 @@
 # 【默认类型 fallendream:skill 是什么】本包自己注册的伤害类型
 #   (data/fallendream/damage_type/skill.json): 表现和玩家平砍一样(照样吃护甲、
 #   保护附魔、抗性)。
-#   ★★ 2026-10-25 用户拍板: **本包伤害重新吃原版受伤无敌帧(0.5 秒)** ★★
-#     2026-09-29 起 fallendream:skill / true_damage / knight_blade 与原版
-#     `minecraft:player_attack` 四个类型都挂在 `minecraft:bypasses_cooldown` 标签里
-#     ⇒ 多段技能不会被无敌帧吃掉。
-#     ★ 现在标签里**只留 `minecraft:player_attack`**:
-#       · fallendream:skill / true_damage / knight_blade 三个**本包类型已移除**
-#         ⇒ 本包伤害从此吃无敌帧(这就是本次改动的目的);
-#       · `minecraft:player_attack` **故意保留** —— 它是 2026-10-10 修
-#         "高频技能伤害把玩家平A锁死(平A 走差额分支 ⇒ player_hurt_entity 不触发
-#          ⇒ 整条平A命中链一行不跑)"的修复, 不是设计偏好; 留着它, 普攻永远走
-#         全额分支、必定触发命中链。
-#     ⇒ **同目标多段必须自己错开 ≥10 tick(0.5 秒)**, 否则第二段往后静默丢失、
-#       零日志(无敌帧字段 `aj` 没有 NBT 出口, 见 RULES.md「受伤无敌帧」)。
-#       ★ 本次已同步把"每 7 刻(0.35 秒)一段"的三处(回锋 rb_t / 苍星 as_d /
-#         红莲 rl_t)一律改成 **10 刻** —— 7 < 10, 不改就会吃掉后半段。
-#     想单独豁免某一处: 用 `minecraft:player_attack` 这个类型(它还在标签里),
-#     或另注册一个类型加进标签 —— 这是唯一的绕法, 别再去找 NBT。
+#   2026-12-01（最终口径）：`minecraft:bypasses_cooldown` 里挂了**全套**伤害类型,
+#   含本包的 skill / true_damage / parallel_* / bulwark_self, 也包括原版
+#   `player_attack` 与 `mace_smash` ⇒ **平A、重锤、技能一律不共享受伤冷却**。
+#   为什么连平A 也要挂: 技能每命中一次都会把目标的 `aj` 顶满 20(bypass 只是"自己
+#   不被别人的坑吃", 仍会开窗); 平A 若不挂, 紧跟技能的普攻会落进差额分支,
+#   `hurt()` 返回 false ⇒ `player_hurt_entity` 不触发 ⇒ internal/attack/native_melee
+#   整条命中链一行不跑(2026-10-10 事故的同一个机理)。代价是连点器有 ≈2.5× 收益
+#   (手动连点 4~6 次/秒反而低于正常节奏, 见 native_melee 顶部的量化注释)。
+#   ★ 所以 `uncapped:1b` 现在**是冗余的**: 它由 internal/damage/deal 改投
+#     parallel_skill / parallel_true_damage, 而那两个类型本来就在标签里。
+#     保留它是**历史护栏** —— 万一以后有人把 skill 移出标签, 这 78 处就是唯一保险。
+#     新代码不必再写, 但也别删。
+#   ★ 玩家当靶时另有一层包内护帧 (zx.pguard, 10 刻): 因为所有类型都绕过原版冷却,
+#     玩家侧等于完全没有保护, boss 多段 + DoT 会同时结算。见 internal/damage/one ①.0。
+#   ★ 2026-12-01 起, 这一层**不作用于骑士**: 骑士的 4 个命中入口(tag / waves.hits /
+#     echo_hits / ghost hit0)已经是"一刀对同一玩家只扣一次", 再叠 10 刻时间窗只会把
+#     连段吞掉(三连实测 70 → 35)。它们调 enemy_hit 时传 dedup:"1" 绕开时间窗,
+#     dedup:"0" 的 boss 仍照旧吃 10 刻保护。
 #   read    : 填 "manacore" 时, 忽略 damage, 直接从 manacore:out r.damage 取
 #             —— 这就是"把 manacore 算出来的伤害用进 /damage"的开关
 #   src     : **来源标记**(2026-10-06 加)。留空 = "ally"(我方技能, 默认);
@@ -43,7 +44,7 @@
 #   的, 不覆盖就会沿用上一次调用的旧值。
 # ============================================================
 
-data modify storage zx:work a set value {target:"",damage:0.0,type:"minecraft:player_attack",read:"",src:""}
+data modify storage zx:work a set value {target:"",damage:0.0,type:"fallendream:skill",read:"",src:""}
 # 默认类型可以从 zx:config damage_type 改(见 core/load 的说明);
 # 调用方自己在 zx:in arg 里写了 type 的话, 下面那行 merge 会让调用方优先。
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type

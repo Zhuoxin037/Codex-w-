@@ -1,5 +1,24 @@
 execute if entity @s[tag=zx.j_body] run return 0
 execute if entity @s[tag=zx.j_twin] run return 0
+
+# ①.0 ★ 2026-12-01 玩家侧护帧（zx.pguard） ★
+#   【为什么要有这一层】本包伤害（含平A）全部挂进 bypasses_cooldown ⇒ 原版那 0.5 秒保护
+#     对玩家不再生效, 而玩家是最脆弱的一端: boss 多段技能 / DoT / 召唤物同刻结算会直接叠死。
+#   【做法】玩家刚在 10 刻内被**敌方技能**打过 -> 这一段**整段跳过**(不结算、不刷飘字)。
+#     比"让原版走差额分支"干净: 差额分支会让更大的那一段直接穿透, 保护不彻底。
+#   【★ 只挡 src:"enemy" ★ 两个理由, 缺一就会把包玩坏】
+#     ① 玩家自伤(火种反噬 / 肉盾 / 各类"消耗自身生命")走的是 ally 侧; 一并挡掉会让
+#        "自伤触发"类机制在刚挨打后静默失效;
+#     ② 更致命的是**计时侧的连锁**: 若自伤也能置 pguard, 一个每 2 秒自伤一次的 build
+#        就会一直把窗口续上 ⇒ 敌方技能被永久免伤。
+#   【白名单·两个】`fixed:1b` 固定伤害段(按段定值, 被吞数值对不上文案);
+#     `fallendream:bulwark_self` 肉盾自伤(玩家打给自己, 本来就绕抗性)。
+#   【口径】只在目标是玩家时判; 生物侧完全不受影响, 多段照旧逐段全额。
+#   【为什么读 ob 不读 a】a 在 ①.5b 之前可能是上一只目标留下的脏值; ob 是这一批的
+#     不可变快照(with_from 冻的), 与本文件 ①.5d' 的写法一致。
+#   【谁置 10】本文件 deal 之后那一段(真打出去了才开始计时); 每刻 -1 在 core/tick。
+execute if entity @s[type=minecraft:player,scores={zx.pguard=1..}] if data storage zx:work ob{src:"enemy"} unless data storage zx:work ob{fixed:1b} unless data storage zx:work ob{type:"fallendream:bulwark_self"} run return 0
+
 # ============================================================
 # fallendream:internal/damage/one —— 对"一个"目标打伤害(宏 {num_str,type,u0..u3})
 # ------------------------------------------------------------
@@ -207,6 +226,10 @@ execute if entity @s[tag=zx.j_eroded] unless data storage zx:work a{fixed:1b} ru
 data modify storage zx:work hit_success_stack[-1].s2_source set from storage zx:work ob
 function fallendream:equipment/armor/rebirth_veil/open
 function fallendream:internal/damage/deal with storage zx:work a
+# 玩家侧护帧: 这一段真打出去了才开始计时(10 刻 = 原版 0.5 秒口径, 与 aj 同长)。
+#   ★ 只给 src:"enemy" 计时 —— 自伤不参与, 否则"每 2 秒自伤"的 build 会把窗口永久续上。
+#   ★ 用 hit_success_stack 判"打出去了", 与下面所有 after 钩子同一个判据。
+execute if data storage zx:work hit_success_stack[-1].result{ok:1b} if entity @s[type=minecraft:player] if data storage zx:work ob{src:"enemy"} unless data storage zx:work ob{fixed:1b} unless data storage zx:work ob{type:"fallendream:bulwark_self"} run scoreboard players set @s zx.pguard 10
 function fallendream:equipment/armor/rebirth_veil/after
 execute if entity @s[tag=sd.hk.body] run data modify storage fallendream:husk skill_kind set value {dot:0b}
 execute if entity @s[tag=sd.hk.body] if data storage zx:work ob{dot:1b} run data modify storage fallendream:husk skill_kind.dot set value 1b

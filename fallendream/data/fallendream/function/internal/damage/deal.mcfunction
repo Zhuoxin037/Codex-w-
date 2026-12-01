@@ -22,7 +22,10 @@
 data remove storage zx:work who
 data modify storage zx:work who set from storage zx:work a
 function fallendream:internal/damage/who
-# 同一时刻应独立结算的追加技能伤害：逻辑类型仍为 skill，只有原版投递类型绕过受伤冷却。
+# 旧技能携带 player_attack 参数时，只替换最终的原版伤害类型，保留上游结算与击杀归属。
+$execute if data storage zx:work who{type:"minecraft:player_attack"} unless entity @a[tag=zx.d_by] run return run execute store success storage zx:work hit_success_stack[-1].result.ok byte 1 run damage @s $(num_str) fallendream:skill
+$execute if data storage zx:work who{type:"minecraft:player_attack"} if entity @a[tag=zx.d_by] run return run execute store success storage zx:work hit_success_stack[-1].result.ok byte 1 run damage @s $(num_str) fallendream:skill by @a[tag=zx.d_by,limit=1]
+# 旧调用带 uncapped 时仍使用原来的并行投递类型。
 $execute if data storage zx:work a{uncapped:1b,type:"fallendream:skill"} unless entity @a[tag=zx.d_by] run return run execute store success storage zx:work hit_success_stack[-1].result.ok byte 1 run damage @s $(num_str) fallendream:parallel_skill
 $execute if data storage zx:work a{uncapped:1b,type:"fallendream:skill"} if entity @a[tag=zx.d_by] run return run execute store success storage zx:work hit_success_stack[-1].result.ok byte 1 run damage @s $(num_str) fallendream:parallel_skill by @a[tag=zx.d_by,limit=1]
 $execute if data storage zx:work a{uncapped:1b,type:"fallendream:true_damage"} unless entity @a[tag=zx.d_by] run return run execute store success storage zx:work hit_success_stack[-1].result.ok byte 1 run damage @s $(num_str) fallendream:parallel_true_damage

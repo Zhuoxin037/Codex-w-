@@ -71,11 +71,15 @@ def combat(p):
 
 
 def replace_damage(p,name):
+    from dream_enemy_guard import guarded_row, original_damage
+
+    knight = name.startswith("fallendream:boss/knight/")
     out=[]
-    for i,row in enumerate(p.read(name)):
+    for i,supplied in enumerate(p.read(name)):
+        row=original_damage(supplied)
         match=re.search(r"\bdamage (\S+) (\$\(amount\)|[\d.]+) ",row)
         if not match or row.startswith("#"):
-            out.append(row)
+            out.append(supplied)
             continue
         original=row.lstrip("$")
         pos=match.start(2)-int(row.startswith("$"))
@@ -91,13 +95,14 @@ def replace_damage(p,name):
         original_exec=original[len("execute "):] if original.startswith("execute ") else "run "+original
         # The unchanged branch preserves the original execution result for callers
         # and the original amount when this overlay is not active.
-        out.append(("$" if row.startswith("$") else "")+f"execute unless function {T}fool/hit_active "+original_exec)
+        fallback=("$" if row.startswith("$") else "")+f"execute unless function {T}fool/hit_active "+original_exec
+        out.append(guarded_row(fallback, dedup=knight) if row!=supplied else fallback)
         p.ft(sub,
              f"$data modify storage {S} amount set value $(base)",
              f"execute store result score #hit {M} run data get storage {S} amount 1000",
              *(f'$data modify storage {S} hit.{key} set value "$({key})"' for key in extra),
              f"function {T}fool/attack",f"function {T}{sub}_deal with storage {S} hit")
-        p.ft(sub+"_deal",command)
+        p.ft(sub+"_deal",guarded_row(command, dedup=knight) if row!=supplied else command)
     p.mc(name,*out)
 
 

@@ -1056,12 +1056,9 @@ scoreboard players set #30 zx.meta 30
 #     (它被挂在原版标签 minecraft:bypasses_cooldown 里)。
 #   ⚠️ 这是"注册表"类内容(damage_type), **只在进世界时加载** ——
 #      改了它 / 第一次装它之后, 光 /reload 不够, 要退出世界再进来。
-#   【保险开关】万一它没生效(所有技能忽然没伤害), 在游戏里执行:
-#       /data modify storage zx:config damage_type set value "minecraft:player_attack"
-#       /reload
-#   就能立刻退回原版平砍类型(代价是多段伤害又会撞无敌帧)。
-#   这个字段**只在不存在时**写, 所以你自己改过的值不会被覆盖。
+#   保留显式配置的其他类型，旧包改名前的默认值随加载迁移。
 execute unless data storage zx:config damage_type run data modify storage zx:config damage_type set value "fallendream:skill"
+execute if data storage zx:config {damage_type:"sweetdream:skill"} run data modify storage zx:config damage_type set value "fallendream:skill"
 
 # 清掉残留的法球(比如 /reload 时正在飞的那几颗)。法球是实体, 留着才是真残留;
 # 而"读档以后接着飞"没有任何意义, 所以每次加载一律清空。
