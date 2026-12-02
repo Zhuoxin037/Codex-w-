@@ -41,6 +41,22 @@ tag @e[tag=zx.wb_line,distance=0..] remove zx.wb_line
 data modify storage zx:work owner_arg set from storage zx:data self
 function fallendream:equipment/sword/way_back/teleport with storage zx:work owner_arg
 
+# ③.5 「流火」: 回到灯旁并造成伤害后, 灯 3 格内最近一个带「流火」的 -> 消耗它, 额外恢复 20% 最大生命
+#   ★ 顺序照文案: 必须在 ② 连线真伤**之后** —— 文案写的是"回到灯旁**并造成伤害后**";
+#     更要紧的是真伤基数取 #heal_got, 把这一笔并进 ① 会把 20% 也算成"本次回复量"。
+#   ★ 此刻 @s 已在灯的位置(上一行刚瞬移), 所以"灯 3 格内"用 at @s 就是对的。
+#   ★ 与 ① 是两次 lib/heal, 同刻累加已被 lib/heal 支持(2026-10-19 修复)。
+tag @e[tag=zx.wb_f] remove zx.wb_f
+execute at @s run tag @e[type=!#fallendream:no_damage,tag=zx.status.liuhuo,distance=..3,sort=nearest,limit=1] add zx.wb_f
+execute if entity @e[tag=zx.wb_f,limit=1] run function fallendream:lib/max_health_score
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #wb_b zx.meta = #max_hp zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #wb_b zx.meta /= #5 zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #wb_b zx.meta /= #1000 zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #heal_pt zx.meta = #wb_b zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run function fallendream:lib/heal
+execute if entity @e[tag=zx.wb_f,limit=1] run function fallendream:tag/unmark {target:"@e[tag=zx.wb_f,limit=1]",mark:"liuhuo"}
+tag @e[tag=zx.wb_f] remove zx.wb_f
+
 # ④ 增益: 10 秒迅捷Ⅱ + 5 秒抗性提升Ⅲ(无条件)
 #   ★ 药水等级参数是"放大器"而不是"等级": Ⅱ 要写 1、Ⅲ 要写 2。
 effect give @s minecraft:speed 10 1 true

@@ -460,6 +460,10 @@ execute in minecraft:the_end as @e[tag=zx.cw_deb,distance=0..] run function fall
 #   只扫还有雨的人(scores={zx.mv_rain=1..}), 没开雨的一秒都不进函数。
 execute as @a[scores={zx.mv_rain=1..}] run function fallendream:equipment/armor/mottle_vein/rain_tick
 
+# ---- 拾星(2026-12-02): 「星点」星体每秒补光 ----
+#   星体是 item_display（静态渲染），不加这行就是个不太显眼的悬浮星星。
+execute as @e[type=minecraft:item_display,tag=zx.star_v] at @s run function fallendream:equipment/armor/star_pick/aura
+
 # ---- 超限·踏空(2026-11-23): 落地领域每秒一跳(共 5 跳) ----
 execute in minecraft:overworld as @e[type=minecraft:marker,tag=zx.as_field,distance=0..] at @s run function fallendream:equipment/armor/air_step/field_tick
 execute in minecraft:the_nether as @e[type=minecraft:marker,tag=zx.as_field,distance=0..] at @s run function fallendream:equipment/armor/air_step/field_tick

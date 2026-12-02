@@ -1,0 +1,1 @@
+{"criteria":{"hit":{"trigger":"minecraft:entity_hurt_player","conditions":{"damage":{"taken":{"min":1e-06},"blocked":false}}}},"rewards":{"function":"fallendream:batch22/hurt"}}

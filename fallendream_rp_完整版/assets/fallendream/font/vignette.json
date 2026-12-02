@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fallendream:font/vignette_lethe.png",
+      "height": 288,
+      "ascent": 288,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

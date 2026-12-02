@@ -50,19 +50,29 @@ data modify storage zx:work a.s2_b_num set value {n:0,d:1}
 data modify storage zx:work a.s2_b_num set from storage zx:work a.s2_b_damage
 function fallendream:lib/num/plain
 
-# ④ 圈出 6 格内至多 3 只
+# ③.5 施法者 UUID 四整型(效果五的「白昼梦」要记施加者)
+data modify storage zx:work ir_owner set value {}
+execute store result storage zx:work ir_owner.u0 int 1 run scoreboard players get @s manacore.u0
+execute store result storage zx:work ir_owner.u1 int 1 run scoreboard players get @s manacore.u1
+execute store result storage zx:work ir_owner.u2 int 1 run scoreboard players get @s manacore.u2
+execute store result storage zx:work ir_owner.u3 int 1 run scoreboard players get @s manacore.u3
+
+# ④ 用户 2026-12-02 定稿: 累计受到 3 次伤害 -> 对 6 格内**全部**生物施加**全部**效果,
+#   该效果每 6 秒只能触发一次(闸门存绝对到期刻; 闸门关着就先攒着, 到点再放)。
+scoreboard players add @s zx.ir_n 1
+scoreboard players set #ir_burst zx.meta 0
+execute if score @s zx.ir_n matches 3.. unless score @s zx.ir_gate > #now manacore.meta run scoreboard players set #ir_burst zx.meta 1
+execute if score #ir_burst zx.meta matches 1 run function fallendream:equipment/armor/iridescent/burst
+execute if score #ir_burst zx.meta matches 1 run return 0
+
+# ⑤ 圈出 6 格内至多 3 只
 #   【为什么用判定箱相交, 不用 distance】distance 量的是到生物**脚底**的距离,
 #     人偶/坚守者这种高个子会因为"脚太远"被漏掉(法球踩过这个坑, 寒鸦也是
 #     改成盒子的)。12×12×12 的盒子以自己为中心, 大致就是 ±6 格。
 tag @e[tag=zx.ir_t] remove zx.ir_t
 execute at @s positioned ~-6 ~-6 ~-6 as @e[type=!#fallendream:no_damage,dx=12.0,dy=12.0,dz=12.0,sort=random,limit=3] run tag @s add zx.ir_t
 
-# ⑤ 逐只随机挑两种效果(随机源见 roll; 已经和坐标/节奏无关, 不用再传 tick 进去)
-data modify storage zx:work ir_owner set value {}
-execute store result storage zx:work ir_owner.u0 int 1 run scoreboard players get @s manacore.u0
-execute store result storage zx:work ir_owner.u1 int 1 run scoreboard players get @s manacore.u1
-execute store result storage zx:work ir_owner.u2 int 1 run scoreboard players get @s manacore.u2
-execute store result storage zx:work ir_owner.u3 int 1 run scoreboard players get @s manacore.u3
+# ⑥ 逐只随机挑两种效果(随机源见 roll; 已经和坐标/节奏无关, 不用再传 tick 进去)
 function fallendream:equipment/armor/iridescent/dispatch with storage zx:work ir_owner
 
 tag @e[tag=zx.ir_t] remove zx.ir_t

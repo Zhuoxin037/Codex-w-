@@ -20,6 +20,7 @@
     "fallendream:boss/knight/tick",
     "fallendream:boss/husk/tick",
     "fallendream:rogue/tick",
-    "fallendream:boss/b_staff/tick"
+    "fallendream:boss/b_staff/tick",
+    "fallendream:batch22/outcry/tick"
   ]
 }

@@ -20,3 +20,6 @@ particle minecraft:item_slime ~ ~0.6 ~ 0.3 0.3 0.3 0.03 4 normal
 # ④ 倒计时; 到 0 收尾(移除「噬心」+ 摘标记)
 scoreboard players remove @s zx.gp_t 1
 execute if score @s zx.gp_t matches ..0 run function fallendream:equipment/staff/gu_poison/gp_end
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/gu_poison/fang_mark

@@ -19,3 +19,6 @@ execute as @e[tag=zx.ball_hit,distance=0..] run effect give @s minecraft:slownes
 # ③ 表现
 execute as @e[tag=zx.ball_hit,distance=0..] at @s run particle minecraft:witch ~ ~1 ~ 0.4 0.6 0.4 0.02 12 normal
 execute as @e[tag=zx.ball_hit,distance=0..] at @s run particle minecraft:item_slime ~ ~0.8 ~ 0.3 0.4 0.3 0.05 6 normal
+
+# [特效] 按机制接入（精器/秘器）
+execute as @e[tag=zx.ball_hit,distance=0..] at @s rotated ~ 0 run function fallendream:equip/fx/gu_poison/fang_mark

@@ -71,3 +71,6 @@ tag @e[tag=zx.ba_sp,distance=0..] remove zx.ba_sp
 execute if score #ba_ol zx.meta matches 1 if score #ba_f zx.meta matches 1.. run scoreboard players set @s zx.ba_nx 1
 
 tag @e[tag=zx.ba_atk] remove zx.ba_atk
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/blaze_armor/veil

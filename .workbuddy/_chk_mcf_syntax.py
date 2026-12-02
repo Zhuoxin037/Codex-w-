@@ -63,6 +63,12 @@ OPS = {"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}
 A_NEW = re.compile(r"data\s+modify\s+storage\s+zx:work\s+a\s+set\s+value\b")
 DMG_CALL = re.compile(r"internal/damage/(?:with_from|one)\b")
 
+# ⑥ 宏参数里的引号被替换成斜杠（2026-11-27 真实事故: 4 个文件里
+#   {target:"@e[…]",mark:"shixin"} 被写成 {target:/@e[…],mark:/shixin}/n，
+#   一行坏掉 => 整个 .mcfunction 加载失败, 而且旧检查一条都没报）。
+#   ★ 合法写法永远带引号, 所以 `target:/` `mark:/` 出现即损坏。
+SLASH_ARG = re.compile(r"\b(?:target|mark)\s*:\s*/")
+
 
 def scan(path):
     out = []
@@ -80,6 +86,9 @@ def scan(path):
                             s[:90]))
             if s.startswith("$") and "$(" not in s:
                 out.append((no, "宏行不含 $(", s[:90]))
+            if SLASH_ARG.search(s):
+                out.append((no, "宏参数引号被写成了斜杠(target:/…/ mark:/…/)"
+                                " ⇒ 整函数加载失败", s[:90]))
             for sel in UNIQ_ENTITY.findall(s):
                 if sel.startswith("@s") or sel.startswith("@p") or sel.startswith("@r"):
                     continue

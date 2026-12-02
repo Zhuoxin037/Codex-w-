@@ -1,6 +1,7 @@
 {
     "values": [
         "fallendream:true_damage",
-        "fallendream:parallel_true_damage"
+        "fallendream:parallel_true_damage",
+        "fallendream:bulwark_self"
     ]
 }

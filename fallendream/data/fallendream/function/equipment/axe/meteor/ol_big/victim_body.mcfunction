@@ -36,6 +36,16 @@ execute at @s run function fallendream:internal/attack/api_extra
 # ④ 3 秒缓慢Ⅴ(amplifier 4)
 execute if entity @e[tag=zx.mt_big] run effect give @e[tag=zx.mt_big] minecraft:slowness 3 4 true
 
+# ④.5 大陨石: 本就有「流火」的生物 -> 转「夜火」, 并额外再附一层「流火」
+#   ★ 文案:"且会将有「流火」的生物转化为「夜火」并额外使其附加「流火」" ——
+#     只对**砸中前已带流火**的动手, 没带流火的保持原样。
+#   ★ 本条不受 zx.mt_nf(每次技能 1 次)限制: 大陨石自己的文案没有那条限制。
+tag @e[tag=zx.mt_big,tag=zx.status.liuhuo,distance=0..] add zx.mt_nf_t
+execute if entity @e[tag=zx.mt_nf_t,distance=0..,limit=1] at @s run function fallendream:tag/unmark {target:"@e[tag=zx.mt_nf_t,distance=0..]",mark:"liuhuo"}
+execute if entity @e[tag=zx.mt_nf_t,distance=0..,limit=1] at @s run function fallendream:tag/mark {target:"@e[tag=zx.mt_nf_t,distance=0..]",mark:"yehuo"}
+execute if entity @e[tag=zx.mt_nf_t,distance=0..,limit=1] at @s run function fallendream:tag/mark {target:"@e[tag=zx.mt_nf_t,distance=0..]",mark:"liuhuo"}
+tag @e[tag=zx.mt_nf_t,distance=0..] remove zx.mt_nf_t
+
 # ⑤ 表现: 更粗的火柱 + 更响的炸裂
 execute at @e[tag=zx.mt_big] run particle minecraft:flame ~ ~7 ~ 0.4 0.4 0.4 0.1 24 normal
 execute at @e[tag=zx.mt_big] run particle minecraft:lava ~ ~5 ~ 0.4 0.4 0.4 0.0 16 normal

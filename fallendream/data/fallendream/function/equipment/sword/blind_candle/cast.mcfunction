@@ -30,25 +30,29 @@
 # ⓪ 撤销自己的进度(自撤销型进度首行必须 revoke)
 advancement revoke @s only fallendream:equipment/sword/blind_candle
 
-# ① 拿 uuid
+# ① 拿 uuid / 超限分档(2026-12-02)
+function fallendream:equipment/sword/blind_candle/is_ol
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
 
-# ② 只读检查: 冷却好没好 + 魔力 200
+# ② 只读检查: 冷却好没好 + 魔力(原版 200 / 超限 320)
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:blind_candle",mana:200.0}
+execute if score #bcd_ol zx.meta matches 1 run data modify storage manacore:in arg.mana set value 320.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/skill/check
 
 execute if data storage manacore:out r{reason:"cooldown"} run tellraw @s [{"text":"盲烛冷却中，还剩 ","color":"red"},{"nbt":"r.remaining","storage":"manacore:out"},{"text":" tick","color":"red"}]
-execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足（需要 200）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} unless score #bcd_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 200）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} if score #bcd_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 320）","color":"red"}]
 execute unless data storage manacore:out r{success:1b} run return fail
 
 # ③ 前方有没有目标? 一个都没有就整个不放
 execute rotated ~ 0 positioned ^ ^ ^2.5 unless entity @e[type=!#fallendream:no_damage,distance=..2.0] run tellraw @s [{"text":"前方没有目标","color":"red"}]
 execute rotated ~ 0 positioned ^ ^ ^2.5 unless entity @e[type=!#fallendream:no_damage,distance=..2.0] run return fail
 
-# ④ 扣魔力 -200
+# ④ 扣魔力(原版 200 / 超限 320)
 data modify storage manacore:in arg set value {uuid:"",value:200.0}
+execute if score #bcd_ol zx.meta matches 1 run data modify storage manacore:in arg.value set value 320.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute if data storage manacore:out r{success:0b} run return fail
@@ -58,8 +62,9 @@ data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:blind_
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 
-# ⑥ 范围伤害 = 自身最大魔力值 ×0.14
+# ⑥ 范围伤害 = 自身最大魔力值 ×0.14(原版) / ×0.15(超限)
 data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.14,independent_multiplier:1.0,custom_damage:0.0,health_ratio:0.0}
+execute if score #bcd_ol zx.meta matches 1 run data modify storage manacore:in arg.max_mana_mul set value 0.15
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
 data modify storage zx:work bcd.dmg set from storage manacore:out r.damage

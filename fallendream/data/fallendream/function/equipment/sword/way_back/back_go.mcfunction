@@ -19,6 +19,23 @@ execute if score #wb_h zx.meta matches 1.. run function fallendream:lib/heal
 data modify storage zx:work owner_arg set from storage zx:data self
 function fallendream:equipment/sword/way_back/teleport with storage zx:work owner_arg
 
+# ---- 「流火」: 回到灯旁后, 灯 3 格内最近一个带「流火」的 -> 消耗它, 额外恢复 10% 最大生命 ----
+#   ★ 此刻 @s 已经在灯的位置(上一行刚瞬移完), 所以"自身 3 格内"就是"灯 3 格内"。
+#   ★ 用**第二次** lib/heal 而不是并进上面的返还量: 文案把这一笔写在"回到灯旁之后",
+#     并进返还量会让"返还 50% / 上限 40%"那套读起来对不上; 同刻多次治疗本包已支持
+#     (2026-10-19 修复, 绯缝+殓丝同击就是两笔)。
+#   ★ 判定用 zx.status.liuhuo 标签, 摘标签走 tag/unmark —— 护甲 -20% 的修饰符在那里撤。
+tag @e[tag=zx.wb_f] remove zx.wb_f
+execute at @s run tag @e[type=!#fallendream:no_damage,tag=zx.status.liuhuo,distance=..3,sort=nearest,limit=1] add zx.wb_f
+execute if entity @e[tag=zx.wb_f,limit=1] run function fallendream:lib/max_health_score
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #wb_b zx.meta = #max_hp zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #wb_b zx.meta /= #10 zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #wb_b zx.meta /= #1000 zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run scoreboard players operation #heal_pt zx.meta = #wb_b zx.meta
+execute if entity @e[tag=zx.wb_f,limit=1] run function fallendream:lib/heal
+execute if entity @e[tag=zx.wb_f,limit=1] run function fallendream:tag/unmark {target:"@e[tag=zx.wb_f,limit=1]",mark:"liuhuo"}
+tag @e[tag=zx.wb_f] remove zx.wb_f
+
 # ---- 从未低于 50% → 迅捷Ⅱ 3 秒 ----
 execute if score @s zx.wb_low matches 0 run effect give @s minecraft:speed 3 1 true
 

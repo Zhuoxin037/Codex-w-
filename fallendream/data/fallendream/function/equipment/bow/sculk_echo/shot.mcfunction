@@ -45,7 +45,7 @@ function fallendream:lib/mana/pay
 # ③ 魔力不足 -> 这一发不生效(清旧数据, 提示)
 execute if data storage manacore:out r{success:0b} run data modify storage zx:work se.uuid set from storage zx:data self.uuid
 execute if data storage manacore:out r{success:0b} run function fallendream:equipment/bow/sculk_echo/clear with storage zx:work se
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭没有悲鸣效果","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ④ 算命中范围伤: 走 attack_mul 通道, 倍率 = 悲鸣 ×0.1

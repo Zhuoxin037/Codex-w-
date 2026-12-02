@@ -27,6 +27,12 @@ execute store result score #xg_th zx.meta run data get entity @e[type=!#fallendr
 
 # ---- 换目标 -> 连击清零(任一指纹不同就算换了) ----
 scoreboard players add @s zx.xg_hc 0
+scoreboard players add @s zx.xg_tg 0
+scoreboard players add @s zx.xg_th 0
+#   ★ same = 这一口和上一口是同一个生物 —— 噬心改真伤的判据(2026-11-27 文案口径:
+#     "每只犬再次咬中自己的猎物才真伤")。必须在**更新指纹之前**算。
+scoreboard players set #xg_same zx.meta 0
+execute if score @s zx.xg_tg = #xg_tg zx.meta if score @s zx.xg_th = #xg_th zx.meta run scoreboard players set #xg_same zx.meta 1
 execute unless score @s zx.xg_tg = #xg_tg zx.meta run scoreboard players set @s zx.xg_hc 0
 execute if score @s zx.xg_tg = #xg_tg zx.meta unless score @s zx.xg_th = #xg_th zx.meta run scoreboard players set @s zx.xg_hc 0
 scoreboard players operation @s zx.xg_tg = #xg_tg zx.meta
@@ -38,9 +44,10 @@ scoreboard players set #xg_burst zx.meta 0
 execute if score @s zx.xg_hc matches 5.. run scoreboard players set #xg_burst zx.meta 1
 execute if score @s zx.xg_hc matches 5.. run scoreboard players set @s zx.xg_hc 0
 
-# ---- 宏参数: dmg(每口) / bd(×5 那一下) / burst(本口要不要补) / u0..u3 ----
-data modify storage zx:work xg set value {dmg:0,bd:0,burst:0,u0:0,u1:0,u2:0,u3:0}
+# ---- 宏参数: dmg(每口) / bd(×5 那一下) / burst(本口要不要补) / same(是不是同一只猎物) / u0..u3 ----
+data modify storage zx:work xg set value {dmg:0,bd:0,burst:0,same:0,u0:0,u1:0,u2:0,u3:0}
 data modify storage zx:work xg.dmg set from entity @s data.zx.dmg
+execute store result storage zx:work xg.same int 1 run scoreboard players get #xg_same zx.meta
 data modify storage zx:work xg.s2_b_dmg set value {n:0,d:1}
 data modify storage zx:work xg.s2_b_dmg set from entity @s data.zx.s2_b_dmg
 scoreboard players set #xg_bd zx.meta 0

@@ -44,7 +44,7 @@ function fallendream:lib/mana/pay
 #     zx.dt_paid, 而它在射下一发之前不会自己归零 —— 不清掉的话, "上一发付过钱"
 #     会让"这一发没蓝"的箭照样结算(与寒鸦 clear 写 tier:0 同一个道理)。
 execute if data storage manacore:out r{success:0b} run scoreboard players set @s zx.dt_paid 0
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭无法引燃「龙舌」","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ③ 记下"这一发付过账"(**写在射手身上**, 不写在箭上 —— 见坑 141)

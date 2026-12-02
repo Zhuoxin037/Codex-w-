@@ -1,9 +1,9 @@
 # ============================================================
-# fallendream:equipment/armor/mirage/ts_dmg —— 基础攻击力 ×2 的真实伤害
+# fallendream:equipment/armor/mirage/ts_dmg —— 基础攻击力 ×3 的真实伤害
 # ------------------------------------------------------------
 # 【执行者】那个穿幻昼的玩家(由 ts_hit 用 as 送进来)
 # 【打谁】@e[tag=zx.mr_hit](刚结束时停的那只)
-# 【数值】自己面板的 base_attack ×2
+# 【数值】自己面板的 base_attack ×3（用户 2026-12-02 定稿：×2 → ×3）
 #   —— 用**面板**而不是原版属性: 面板 base_attack 是技能口径的"基础攻击力",
 #      和文案一致; 而且它已经把异彩/套装那些加成算进去了。
 # 【为什么用 fallendream:true_damage】本包注册的伤害类型, 进了
@@ -32,7 +32,7 @@ function fallendream:lib/in_restore
 execute if score #mr_atk zx.meta matches ..0 run execute store result score #mr_atk zx.meta run attribute @s minecraft:attack_damage get 1
 execute if score #mr_atk zx.meta matches ..0 run scoreboard players set #mr_atk zx.meta 1
 
-scoreboard players operation #mr_atk zx.meta *= #2 zx.meta
+scoreboard players operation #mr_atk zx.meta *= #3 zx.meta
 
 data modify storage zx:work a set value {damage:0.0}
 execute store result storage zx:work a.damage double 1 run scoreboard players get #mr_atk zx.meta

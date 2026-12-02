@@ -61,7 +61,7 @@ data modify storage manacore:in arg set value {uuid:"",value:60.0}
 execute if score @s zx.bb_ol matches 1 run data modify storage manacore:in arg.value set value 130.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭召不出碎刀","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ⑥ 伤害 = 基础攻击力 ×0.3 / ×0.5(存 ×1000 的整数, 召唤时算一次)

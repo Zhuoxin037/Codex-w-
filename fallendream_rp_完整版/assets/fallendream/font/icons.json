@@ -14,6 +14,15 @@
       "chars": [
         ""
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "fallendream:font/weapon_icons.png",
+      "height": 16,
+      "ascent": 14,
+      "chars": [
+        ""
+      ]
     }
   ]
 }

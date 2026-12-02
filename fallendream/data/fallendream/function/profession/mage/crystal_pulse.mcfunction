@@ -3,7 +3,7 @@ execute unless entity @e[type=!#fallendream:no_damage,distance=..5] run return 0
 tag @e[tag=zx.j_cr_v,distance=0..5] remove zx.j_cr_v
 tag @e[type=!#fallendream:no_damage,distance=..5,sort=random,limit=1] add zx.j_cr_v
 function fallendream:profession/mod_begin {book_obj:"zx.j_cr_book",sor_obj:"zx.j_cr_sor"}
-data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.05}
+data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.04}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 execute store result storage manacore:in arg.max_mana_mul double 0.01 run scoreboard players get @s zx.j_cr_d
 function manacore:api/damage/calc

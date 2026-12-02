@@ -19,4 +19,8 @@ scoreboard players set #as_u zx.meta 0
 execute store result score #as_u zx.meta run data get storage manacore:out r.count
 execute if score #as_u zx.meta matches 1.. run return 0
 
+# 超限分档(2026-12-02): 术阵期间最大魔力 +5% —— 只认"手上这把是超限版"
+function fallendream:equipment/sword/aftersound/is_ol
 function fallendream:equipment/sword/aftersound/form5
+execute if score #as_ol zx.meta matches 1 run scoreboard players operation @s zx.as_ol = #as_ol zx.meta
+execute if score #as_ol zx.meta matches 1 run function fallendream:equipment/sword/aftersound/mm_up

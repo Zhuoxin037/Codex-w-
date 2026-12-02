@@ -27,7 +27,13 @@ data modify storage zx:in arg.damage set from storage manacore:out r.damage
 data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
 data modify storage zx:in arg.s2_b_damage set from storage manacore:out r.s2_b_damage
 execute at @s if entity @e[tag=zx.cr_hit,limit=1] run function fallendream:internal/attack/api_extra
+# 「白昼梦」（2026-11-27 联动稿）：被这一炸波及的全部生物同时附「白昼梦」。
+#   ★ 排在清 zx.cr_hit 之前（清完就挑不出人），排在伤害之后（打死的自然消失）。
+execute run function fallendream:tag/mark {target:"@e[tag=zx.cr_hit,distance=..6]",mark:"dream"}
 tag @e[tag=zx.cr_hit,distance=0..] remove zx.cr_hit
+
+# ③.5 超限: 增伤每 10% -> 本技能冷却 -1 秒(必须在清 cr_b 之前算)
+execute if score @s zx.cr_ol matches 1 if score @s zx.cr_b matches 10.. run function fallendream:equipment/sword/crescent/cd_back
 
 # ④ 收尾: 清加成计数 + 表现(一圈月华炸开)
 scoreboard players set @s zx.cr_b 0

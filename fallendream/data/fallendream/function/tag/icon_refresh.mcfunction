@@ -27,10 +27,11 @@ execute if entity @s[tag=zx.status.dream] if score @s zx.tt.dream matches ..3 ru
 # 并入专属状态位，公共标签消失时仍保留其他有效状态。
 function fallendream:tag/custom_mask
 scoreboard players operation #tag_mask zx.meta += #tag_extra zx.meta
+function fallendream:tag/weapon_mask
 # 正在死亡的生物不继续显示；不能以仍存在实体就认定它还活着。
-execute if data entity @s {Health:0.0f} run scoreboard players set #tag_mask zx.meta 0
+execute if data entity @s {Health:0.0f} run return run function fallendream:tag/icon_clear_row
 execute store result storage zx:tag owner.mask int 1 run scoreboard players get #tag_mask zx.meta
-execute if score #tag_mask zx.meta matches 1.. run tag @s add zx.tagged
-execute if score #tag_mask zx.meta matches 1.. run function fallendream:tag/icon_sync with storage zx:tag owner
-execute if score #tag_mask zx.meta matches 0 run function fallendream:tag/icon_kill with storage zx:tag owner
-execute if score #tag_mask zx.meta matches 0 run tag @s remove zx.tagged
+execute store result storage zx:tag owner.weapon int 1 run scoreboard players get #tag_weapon zx.meta
+execute if score #tag_mask zx.meta matches 0 if score #tag_weapon zx.meta matches 0 run return run function fallendream:tag/icon_clear_row
+tag @s add zx.tagged
+function fallendream:tag/icon_sync with storage zx:tag owner

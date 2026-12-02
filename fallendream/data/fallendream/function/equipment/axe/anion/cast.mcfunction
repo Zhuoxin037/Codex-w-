@@ -100,7 +100,29 @@ function manacore:api/damage/calc
 data modify storage zx:in arg set value {target:"@e[tag=zx.an_hit,distance=0..]",damage:0.0,read:"manacore"}
 function fallendream:internal/attack/api_skill
 
-# ⑨ 清临时标签(不管有没有打到都要清)
+# ⑦.5→⑧.5 「渊海」链雷（2026-11-27 联动稿）
+#   带「渊海」的目标若 4 格内还有别的生物 → 消耗它的「渊海」，对最近的那只再落一道雷，
+#   伤害与第一道**相同**（所以复用同一组 other_mul 参数，不另算倍率）。
+#   ★ 必须排在 ⑧ 之后：⑧ 的 `set value` 会把 manacore:in arg 整份重写，
+#     先算链雷的 arg 就会被它冲掉。
+#   ★ 链雷名单单独冻结（zx.an_chain），不能用 zx.an_hit —— 那个是"第一道的目标"。
+tag @e[tag=zx.an_chain,distance=0..] remove zx.an_chain
+
+# ⑨ 清临时标签(不管有没有打到都要清) —— 一定要排在链雷之后, 链雷还要用 zx.an_hit 找人
+execute as @e[tag=zx.an_hit,distance=0..,tag=zx.status.yuanhai] at @s run function fallendream:equipment/axe/anion/chain
+execute at @e[tag=zx.an_chain,distance=0..] run summon minecraft:lightning_bolt ~ ~ ~ {Tags:["zx.th_own"]}
+execute at @e[tag=zx.an_chain,distance=0..] run function fallendream:lib/on_lightning
+data modify storage manacore:in arg set value {uuid:"",other_mul:0.1,independent_multiplier:1.0,custom_damage:0.0,health_ratio:0.0}
+data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
+execute if score @s zx.an_ol matches 1 run data modify storage manacore:in arg.other_mul set value 0.12
+#   ★ 这里**不能 return** —— ⑩ 的超限窗口还在后面，return 会把那一段整段跳过。
+#     空名单时只要不调 calc 就不会白消费 mm_add（hook_calc 是 calc 里跑的），所以逐行门控。
+execute if entity @e[tag=zx.an_chain,distance=0..] run function manacore:api/damage/calc
+execute if entity @e[tag=zx.an_chain,distance=0..] run data modify storage zx:in arg set value {target:"@e[tag=zx.an_chain,distance=0..]",damage:0.0,read:"manacore"}
+execute if entity @e[tag=zx.an_chain,distance=0..] run function fallendream:internal/attack/api_skill
+tag @e[tag=zx.an_chain,distance=0..] remove zx.an_chain
+
+# ⑨' 清第一道的临时标签(不管有没有打到都要清)
 tag @e[tag=zx.an_hit,distance=0..] remove zx.an_hit
 
 # ⑩ 超限: 之后 8 秒的"雷劲"窗口 + 1 秒后的第二道雷(最大魔力 ×0.08)

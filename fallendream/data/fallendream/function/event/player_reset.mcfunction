@@ -1,3 +1,13 @@
+attribute @s minecraft:max_health modifier remove fallendream:gold_band
+attribute @s minecraft:max_health modifier remove fallendream:blood_sugar
+attribute @s minecraft:max_health modifier remove fallendream:steadfast
+attribute @s minecraft:attack_damage modifier remove fallendream:gold_band
+attribute @s minecraft:max_health modifier remove fallendream:fate_hp
+attribute @s minecraft:attack_damage modifier remove fallendream:fate_at
+tag @s remove zx.b22_gold_band
+tag @s remove zx.b22_blood_sugar
+tag @s remove zx.b22_steadfast
+tag @s remove zx.b22_fate
 function fallendream:batch21/cleanup
 function fallendream:batch21/shield/forget
 attribute @s minecraft:max_health modifier remove fallendream:batch21_hp
@@ -60,7 +70,10 @@ scoreboard players reset @s zx.ac_rw
 scoreboard players reset @s zx.acvf
 scoreboard players reset @s zx.ad_bell
 scoreboard players reset @s zx.ad_cast
+scoreboard players reset @s zx.ad_h
 scoreboard players reset @s zx.ad_idle
+scoreboard players reset @s zx.ad_n
+scoreboard players reset @s zx.ad_on
 scoreboard players reset @s zx.ad_pulse
 scoreboard players reset @s zx.ad_wait
 scoreboard players reset @s zx.ag_end
@@ -102,10 +115,15 @@ scoreboard players reset @s zx.as_cd
 scoreboard players reset @s zx.as_d
 scoreboard players reset @s zx.as_db
 scoreboard players reset @s zx.as_end
+scoreboard players reset @s zx.as_f2
 scoreboard players reset @s zx.as_life
 scoreboard players reset @s zx.as_lt
+scoreboard players reset @s zx.as_mm
+scoreboard players reset @s zx.as_mm_e
 scoreboard players reset @s zx.as_n
+scoreboard players reset @s zx.as_ol
 scoreboard players reset @s zx.as_on
+scoreboard players reset @s zx.as_rec
 scoreboard players reset @s zx.as_t2
 scoreboard players reset @s zx.as_win
 scoreboard players reset @s zx.as_x2
@@ -118,12 +136,52 @@ scoreboard players reset @s zx.av_life
 scoreboard players reset @s zx.av_phase
 scoreboard players reset @s zx.av_slot
 scoreboard players reset @s zx.av_t
+scoreboard players reset @s zx.b22_band
+scoreboard players reset @s zx.b22_bodycap
+scoreboard players reset @s zx.b22_bodyhp
+scoreboard players reset @s zx.b22_cd
+scoreboard players reset @s zx.b22_cryend
+scoreboard players reset @s zx.b22_empty
+scoreboard players reset @s zx.b22_empty_cd
+scoreboard players reset @s zx.b22_extra
+scoreboard players reset @s zx.b22_fat
+scoreboard players reset @s zx.b22_fhp
+scoreboard players reset @s zx.b22_flip
+scoreboard players reset @s zx.b22_fmm
+scoreboard players reset @s zx.b22_frg
+scoreboard players reset @s zx.b22_full
+scoreboard players reset @s zx.b22_hits
+scoreboard players reset @s zx.b22_hurtend
+scoreboard players reset @s zx.b22_link
+scoreboard players reset @s zx.b22_loss
+scoreboard players reset @s zx.b22_loss1
+scoreboard players reset @s zx.b22_loss2
+scoreboard players reset @s zx.b22_loss3
+scoreboard players reset @s zx.b22_low
+scoreboard players reset @s zx.b22_orb0
+scoreboard players reset @s zx.b22_orb1
+scoreboard players reset @s zx.b22_orb2
+scoreboard players reset @s zx.b22_pending
+scoreboard players reset @s zx.b22_pre
+scoreboard players reset @s zx.b22_pulse
+scoreboard players reset @s zx.b22_recend
+scoreboard players reset @s zx.b22_record
+scoreboard players reset @s zx.b22_recordmm
+scoreboard players reset @s zx.b22_regtick
+scoreboard players reset @s zx.b22_res_end
+scoreboard players reset @s zx.b22_sky
+scoreboard players reset @s zx.b22_skymm
+scoreboard players reset @s zx.b22_slot
+scoreboard players reset @s zx.b22_stride
+scoreboard players reset @s zx.b22_stridecd
+scoreboard players reset @s zx.b22_sugar
 scoreboard players reset @s zx.ba_nx
 scoreboard players reset @s zx.ball_dist
 scoreboard players reset @s zx.ball_touch
 scoreboard players reset @s zx.bb_a
 scoreboard players reset @s zx.bb_add
 scoreboard players reset @s zx.bb_base
+scoreboard players reset @s zx.bb_c3
 scoreboard players reset @s zx.bb_cnt
 scoreboard players reset @s zx.bb_dmg
 scoreboard players reset @s zx.bb_left
@@ -181,6 +239,7 @@ scoreboard players reset @s zx.bl_te
 scoreboard players reset @s zx.bld_n
 scoreboard players reset @s zx.blt_lt
 scoreboard players reset @s zx.boil_cd
+scoreboard players reset @s zx.bon_m
 scoreboard players reset @s zx.br_a
 scoreboard players reset @s zx.br_cd
 scoreboard players reset @s zx.br_fm
@@ -254,6 +313,7 @@ scoreboard players reset @s zx.chg_on
 scoreboard players reset @s zx.cr_amp_cd
 scoreboard players reset @s zx.cr_b
 scoreboard players reset @s zx.cr_cd
+scoreboard players reset @s zx.cr_dm
 scoreboard players reset @s zx.cr_done
 scoreboard players reset @s zx.cr_due
 scoreboard players reset @s zx.cr_hp
@@ -262,10 +322,22 @@ scoreboard players reset @s zx.cr_knit_cd
 scoreboard players reset @s zx.cr_layers
 scoreboard players reset @s zx.cr_loss
 scoreboard players reset @s zx.cr_lt
+scoreboard players reset @s zx.cr_ol
 scoreboard players reset @s zx.cr_ol_cd
 scoreboard players reset @s zx.cr_ol_end
 scoreboard players reset @s zx.cr_ol_next
+scoreboard players reset @s zx.cr_s1
+scoreboard players reset @s zx.cr_s10
+scoreboard players reset @s zx.cr_s2
+scoreboard players reset @s zx.cr_s3
+scoreboard players reset @s zx.cr_s4
+scoreboard players reset @s zx.cr_s5
+scoreboard players reset @s zx.cr_s6
+scoreboard players reset @s zx.cr_s7
+scoreboard players reset @s zx.cr_s8
+scoreboard players reset @s zx.cr_s9
 scoreboard players reset @s zx.cr_seen
+scoreboard players reset @s zx.cr_st
 scoreboard players reset @s zx.cr_t
 scoreboard players reset @s zx.cr_total
 scoreboard players reset @s zx.cr_until
@@ -374,7 +446,9 @@ scoreboard players reset @s zx.el_state
 scoreboard players reset @s zx.el_time
 scoreboard players reset @s zx.em_burn
 scoreboard players reset @s zx.em_conv
+scoreboard players reset @s zx.em_end
 scoreboard players reset @s zx.em_gate
+scoreboard players reset @s zx.em_hit
 scoreboard players reset @s zx.em_mana
 scoreboard players reset @s zx.em_mana50
 scoreboard players reset @s zx.em_scan
@@ -451,6 +525,7 @@ scoreboard players reset @s zx.fd_ol
 scoreboard players reset @s zx.fd_prev
 scoreboard players reset @s zx.fd_t
 scoreboard players reset @s zx.ff_age
+scoreboard players reset @s zx.ff_first
 scoreboard players reset @s zx.ff_home_age
 scoreboard players reset @s zx.fh_amp
 scoreboard players reset @s zx.fh_cd
@@ -548,18 +623,27 @@ scoreboard players reset @s zx.hv_u3
 scoreboard players reset @s zx.hv_walk
 scoreboard players reset @s zx.icon_ext
 scoreboard players reset @s zx.icon_fade
+scoreboard players reset @s zx.icon_host
 scoreboard players reset @s zx.icon_id
 scoreboard players reset @s zx.icon_mask
+scoreboard players reset @s zx.icon_oath
+scoreboard players reset @s zx.icon_red
+scoreboard players reset @s zx.icon_star
 scoreboard players reset @s zx.icon_ttl
+scoreboard players reset @s zx.icon_weapon
+scoreboard players reset @s zx.icon_white
 scoreboard players reset @s zx.im_buff
 scoreboard players reset @s zx.im_buff_mk
 scoreboard players reset @s zx.im_ignite
 scoreboard players reset @s zx.im_mk
 scoreboard players reset @s zx.im_set20
+scoreboard players reset @s zx.in_first
 scoreboard players reset @s zx.in_next
 scoreboard players reset @s zx.ip_hi
 scoreboard players reset @s zx.ip_pct
+scoreboard players reset @s zx.ir_gate
 scoreboard players reset @s zx.ir_mana
+scoreboard players reset @s zx.ir_n
 scoreboard players reset @s zx.it_a_end
 scoreboard players reset @s zx.it_b_end
 scoreboard players reset @s zx.it_cd
@@ -606,6 +690,7 @@ scoreboard players reset @s zx.j_draws
 scoreboard players reset @s zx.j_duet_cast
 scoreboard players reset @s zx.j_duet_last
 scoreboard players reset @s zx.j_duet_n
+scoreboard players reset @s zx.j_em_acc
 scoreboard players reset @s zx.j_em_end
 scoreboard players reset @s zx.j_empath
 scoreboard players reset @s zx.j_ero
@@ -665,6 +750,7 @@ scoreboard players reset @s zx.j_sor_mul
 scoreboard players reset @s zx.j_sor_need
 scoreboard players reset @s zx.j_sor_t
 scoreboard players reset @s zx.j_sorrow
+scoreboard players reset @s zx.j_taunt_due
 scoreboard players reset @s zx.j_taunt_wait
 scoreboard players reset @s zx.j_twin_hp
 scoreboard players reset @s zx.j_twin_m
@@ -698,8 +784,12 @@ scoreboard players reset @s zx.ld_x
 scoreboard players reset @s zx.li_e1
 scoreboard players reset @s zx.li_e2
 scoreboard players reset @s zx.li_e3
+scoreboard players reset @s zx.li_f1
+scoreboard players reset @s zx.li_f2
+scoreboard players reset @s zx.li_f3
 scoreboard players reset @s zx.li_on
 scoreboard players reset @s zx.li_pend
+scoreboard players reset @s zx.li_px
 scoreboard players reset @s zx.li_x
 scoreboard players reset @s zx.lk
 scoreboard players reset @s zx.lk_mode
@@ -785,11 +875,14 @@ scoreboard players reset @s zx.mr_b6
 scoreboard players reset @s zx.mr_b7
 scoreboard players reset @s zx.mr_b8
 scoreboard players reset @s zx.mr_mana
+scoreboard players reset @s zx.mr_pct
+scoreboard players reset @s zx.mr_pend
 scoreboard players reset @s zx.ms_arm
 scoreboard players reset @s zx.ms_cnt
 scoreboard players reset @s zx.msp_c
 scoreboard players reset @s zx.mt_keep
 scoreboard players reset @s zx.mt_lt
+scoreboard players reset @s zx.mt_nf
 scoreboard players reset @s zx.mt_ol
 scoreboard players reset @s zx.mt_on
 scoreboard players reset @s zx.mt_paid
@@ -830,6 +923,7 @@ scoreboard players reset @s zx.ov_ft
 scoreboard players reset @s zx.ov_hp
 scoreboard players reset @s zx.ov_last
 scoreboard players reset @s zx.ov_lt
+scoreboard players reset @s zx.pa_lt
 scoreboard players reset @s zx.pal_blu
 scoreboard players reset @s zx.pal_c1
 scoreboard players reset @s zx.pal_c2
@@ -865,15 +959,20 @@ scoreboard players reset @s zx.pf_scd
 scoreboard players reset @s zx.pf_slot
 scoreboard players reset @s zx.pf_until
 scoreboard players reset @s zx.pf_w_end
+scoreboard players reset @s zx.pguard
 scoreboard players reset @s zx.pi_end
 scoreboard players reset @s zx.pi_ol
 scoreboard players reset @s zx.pi_paid
 scoreboard players reset @s zx.pi_step
+scoreboard players reset @s zx.pl_arm
 scoreboard players reset @s zx.pl_ct
 scoreboard players reset @s zx.pl_cur
 scoreboard players reset @s zx.pl_d
+scoreboard players reset @s zx.pl_dw
 scoreboard players reset @s zx.pl_f
 scoreboard players reset @s zx.pl_ol
+scoreboard players reset @s zx.pl_pu0
+scoreboard players reset @s zx.pl_pu3
 scoreboard players reset @s zx.pl_t
 scoreboard players reset @s zx.pm_sum
 scoreboard players reset @s zx.pn_until
@@ -955,6 +1054,7 @@ scoreboard players reset @s zx.rt_on
 scoreboard players reset @s zx.rt_pid
 scoreboard players reset @s zx.rt_sn
 scoreboard players reset @s zx.s2_abs
+scoreboard players reset @s zx.s2_abs_last
 scoreboard players reset @s zx.s2_abs_next
 scoreboard players reset @s zx.s2_atk
 scoreboard players reset @s zx.s2_breach
@@ -1012,6 +1112,8 @@ scoreboard players reset @s zx.sd_leave
 scoreboard players reset @s zx.sd_lock
 scoreboard players reset @s zx.sd_ol
 scoreboard players reset @s zx.sd_t
+scoreboard players reset @s zx.sde_e
+scoreboard players reset @s zx.sde_m
 scoreboard players reset @s zx.se_b_atk
 scoreboard players reset @s zx.se_b_mm
 scoreboard players reset @s zx.se_b_until
@@ -1104,6 +1206,8 @@ scoreboard players reset @s zx.st_n
 scoreboard players reset @s zx.st_x
 scoreboard players reset @s zx.st_z
 scoreboard players reset @s zx.staff_gcd
+scoreboard players reset @s zx.star_e
+scoreboard players reset @s zx.star_m
 scoreboard players reset @s zx.stc_on
 scoreboard players reset @s zx.stc_sum
 scoreboard players reset @s zx.stc_until
@@ -1120,6 +1224,11 @@ scoreboard players reset @s zx.sw_last
 scoreboard players reset @s zx.sw_mana
 scoreboard players reset @s zx.sw_n
 scoreboard players reset @s zx.sw_st
+scoreboard players reset @s zx.sym_on
+scoreboard players reset @s zx.sym_pb
+scoreboard players reset @s zx.sym_pc
+scoreboard players reset @s zx.sym_pt
+scoreboard players reset @s zx.sym_t0
 scoreboard players reset @s zx.ta_cd
 scoreboard players reset @s zx.ta_life
 scoreboard players reset @s zx.ta_out
@@ -1205,8 +1314,12 @@ scoreboard players reset @s zx.up_atks
 scoreboard players reset @s zx.up_hp
 scoreboard players reset @s zx.up_lt
 scoreboard players reset @s zx.up_mana
+scoreboard players reset @s zx.vd_add
 scoreboard players reset @s zx.vd_ft
+scoreboard players reset @s zx.vd_hold
 scoreboard players reset @s zx.vd_lt
+scoreboard players reset @s zx.vd_ne
+scoreboard players reset @s zx.vd_win
 scoreboard players reset @s zx.vfx_t
 scoreboard players reset @s zx.wb_dmg
 scoreboard players reset @s zx.wb_low
@@ -1264,3 +1377,13 @@ scoreboard players reset @s zx.zz_w
 #   ★ 本行与上面的清单之间用尾标记 `@@GEN-SCORES-ABOVE@@` 隔开:
 #     _gen_reset_scores.py 只托管两标记**之间**的清单, 尾标记之下是手写区, 不会被覆盖。
 function fallendream:internal/itembackup/resync_go
+
+
+
+
+
+
+
+function fallendream:lib/uuid
+data modify storage zx:b22 player.uuid set from storage zx:data self.uuid
+function fallendream:batch22/forget with storage zx:b22 player

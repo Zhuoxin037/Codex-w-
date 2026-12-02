@@ -3,7 +3,7 @@
 # ------------------------------------------------------------
 # 【执行者】玩家(由 second 逐个 as @a 调进来)
 # 【文案上写的】
-#   ① 自身魔力值上限 +220
+#   ① 自身魔力值上限 +240
 #   ② 自身在受到伤害后, 对自身 6 格内至多 3 个生物随机施加两种效果(见 hurt)
 # 【本件只管 ①】② 是事件驱动(entity_hurt_player 进度 -> hurt),
 #   套装两条都在幻昼那一份里(按脊骨共生的先例, 套装统一放"后做的一件")。
@@ -21,9 +21,9 @@ execute unless data storage zx:data self{ok:1b} run return 0
 scoreboard players set #ir_on zx.meta 0
 execute if items entity @s armor.head netherite_helmet[custom_data~{zx:["iridescent"]}] run scoreboard players set #ir_on zx.meta 1
 
-# ③ 魔力上限 +220(账本 zx.ir_mana, 只加差值)
+# ③ 魔力上限 +240(账本 zx.ir_mana, 只加差值)
 scoreboard players set #want zx.meta 0
-execute if score #ir_on zx.meta matches 1 run scoreboard players set #want zx.meta 220
+execute if score #ir_on zx.meta matches 1 run scoreboard players set #want zx.meta 240
 scoreboard players operation #diff zx.meta = #want zx.meta
 scoreboard players operation #diff zx.meta -= @s zx.ir_mana
 execute unless score #diff zx.meta matches 0 run function fallendream:equipment/armor/iridescent/apply_mana

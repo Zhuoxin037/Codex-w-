@@ -32,3 +32,4 @@ execute if entity @s[tag=zx.status.dream] unless score @s zx.tt.dream matches ..
 function fallendream:tag/icon_render_custom
 $data modify entity @e[type=minecraft:text_display,tag=zx.icon_v2,tag=zx.owner_$(u0)_$(u1)_$(u2)_$(u3),limit=1] text set from storage zx:tag row
 $scoreboard players set @e[type=minecraft:text_display,tag=zx.icon_v2,tag=zx.owner_$(u0)_$(u1)_$(u2)_$(u3),limit=1] zx.icon_mask $(mask)
+$scoreboard players set @e[type=minecraft:text_display,tag=zx.icon_v2,tag=zx.owner_$(u0)_$(u1)_$(u2)_$(u3),limit=1] zx.icon_weapon $(weapon)

@@ -854,8 +854,26 @@ execute as @a at @s run function fallendream:equipment/armor/frost_step/tick
 execute as @a run function fallendream:equipment/armor/falling_deep/tick
 # 引声·超限：1 秒后让全部追随者再唱一次(zx.in_next = 到期刻, 平时空扫)
 execute as @a[scores={zx.in_next=1..}] at @s if score @s zx.in_next <= #now manacore.meta run function fallendream:equipment/staff/intone/again
+# 交响(2026-11-27)：8 拍节拍器 —— 只在演奏中的玩家身上跑(进拍报号/音效 + 8 拍收尾)。
+#   ★ 拍子本身不靠这里推进(只存起手刻), 这个函数晚一拍也不影响判定。
+execute as @a[scores={zx.sym_on=1}] at @s run function fallendream:equipment/staff/symphony/tick
 
 # ---- 超限·踏灰(2026-11-23): 灰痕逐刻结算(生物经过/自身折返/6 秒到期) ----
 execute in minecraft:overworld as @e[type=minecraft:marker,tag=zx.ta_field,distance=0..] at @s run function fallendream:equipment/armor/tread_ash/field_tick
 execute in minecraft:the_nether as @e[type=minecraft:marker,tag=zx.ta_field,distance=0..] at @s run function fallendream:equipment/armor/tread_ash/field_tick
 execute in minecraft:the_end as @e[type=minecraft:marker,tag=zx.ta_field,distance=0..] at @s run function fallendream:equipment/armor/tread_ash/field_tick
+
+# ---- 沉溺忘川彼岸(2026-12-01): 「残念」屏罩逐刻贴回眼前(资源包字形 + see_through) ----
+execute as @a[tag=zx.lethe] at @s anchored eyes run function fallendream:equip/fx/lethe_shore/vig_keep
+
+# ---- 超限·虚位(2026-12-02): 8 秒清阵窗 / 加值 8 秒保留 ----
+execute as @a[scores={zx.vd_win=1..}] at @s run function fallendream:equipment/sword/empty_seat/win_tick
+execute as @a[scores={zx.vd_hold=1..}] at @s run function fallendream:equipment/sword/empty_seat/hold_tick
+
+# ---- 超限·失血(2026-12-02): 掉手就撤掉「心血」的最大生命加成 ----
+execute as @a[scores={zx.bld_n=1..}] unless items entity @s weapon.mainhand *[minecraft:custom_data~{zx:["blood_loss"]}] unless items entity @s weapon.offhand *[minecraft:custom_data~{zx:["blood_loss"]}] run function fallendream:equipment/sword/blood_loss/hp_clear
+
+# ---- 超限·共感(2026-12-02): 「感官」10 秒到期 ----
+execute in minecraft:overworld as @e[type=!#fallendream:no_damage,tag=zx.em_sense,distance=0..] at @s run function fallendream:equipment/sword/empathy/sense/tick
+execute in minecraft:the_nether as @e[type=!#fallendream:no_damage,tag=zx.em_sense,distance=0..] at @s run function fallendream:equipment/sword/empathy/sense/tick
+execute in minecraft:the_end as @e[type=!#fallendream:no_damage,tag=zx.em_sense,distance=0..] at @s run function fallendream:equipment/sword/empathy/sense/tick

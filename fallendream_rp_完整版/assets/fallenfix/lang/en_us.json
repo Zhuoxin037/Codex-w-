@@ -1,0 +1,7 @@
+{
+  "death.attack.fallendream.forest_impact": "%1$s fell to a blow in the dream",
+  "death.attack.fallendream.forest_impact.player": "%1$s fell while fighting %2$s",
+  "death.attack.fallendream.forest_impact.item": "%1$s was slain by %2$s using %3$s",
+  "death.attack.mob.player": "%1$s fell while fighting %2$s",
+  "death.attack.mob.item": "%1$s was slain by %2$s using %3$s"
+}

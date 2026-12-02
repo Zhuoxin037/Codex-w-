@@ -91,6 +91,14 @@ function fallendream:equipment/sword/rebound/recalc
 # ⑦ 立刻打第一次"前方 3×5"
 function fallendream:equipment/sword/rebound/strike with storage zx:work rba
 
+# ⑦.5 【文案(2026-11-27)】消耗 3 层及以上 -> 第一段命中后附加「流火」
+#   原版: "最近的受击生物"一个; 超限: "受到伤害的生物"全部。
+#   ★ 必须排在 ⑧ 清零之前(这里读的还是本次消耗的层数), 也必须排在第一段之后。
+execute if score @s zx.rb_blade matches 3.. unless score @s zx.rb_ol matches 1 run data modify storage zx:work ic set value {target:"@e[tag=zx.rb_v,distance=0..,sort=nearest,limit=1]",mark:"liuhuo"}
+execute if score @s zx.rb_blade matches 3.. unless score @s zx.rb_ol matches 1 run function fallendream:tag/mark with storage zx:work ic
+execute if score @s zx.rb_blade matches 3.. if score @s zx.rb_ol matches 1 run data modify storage zx:work ic set value {target:"@e[tag=zx.rb_v,distance=0..]",mark:"liuhuo"}
+execute if score @s zx.rb_blade matches 3.. if score @s zx.rb_ol matches 1 run function fallendream:tag/mark with storage zx:work ic
+
 # ⑦' ★ 有「断刃」-> 排"每 0.5 秒(10 刻)再重复一次"(2026-10-07 用户口径:
 #     不再是同刻一次性打完, 而是每隔 0.5 秒打一次)
 #     zx.rb_rep = 还要重复几次(就是层数, 上限 3); zx.rb_t = 上弦 10 刻, 由 core/tick 驱动

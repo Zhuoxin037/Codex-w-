@@ -72,6 +72,13 @@ scoreboard players set @s zx.pl_ct 0
 # ★ 2026-10-20: 铺点降频计数器归零(beam ⓪.0 每刻 +1, =1 的那刻跳过铺点)
 #   不清零也能跑(只是从上次残留值继续), 但清一下相位更稳, 首次光束不会延迟半拍。
 scoreboard players set @s zx.pl_f 0
+# ★ 2026-11-27: 「流火」那套状态每次施放都从零开始
+#   （pl_dw 连续计时 / pl_arm 待挂闸 / pl_pu0,pu3 上拍指纹 / pl_done = 本轮已挂过的）
+scoreboard players set @s zx.pl_dw 0
+scoreboard players set @s zx.pl_arm 0
+scoreboard players set @s zx.pl_pu0 0
+scoreboard players set @s zx.pl_pu3 0
+tag @e[tag=zx.pl_done,distance=0..] remove zx.pl_done
 
 # ⑦ 表现
 execute at @s run playsound minecraft:block.beacon.power_select player @a ~ ~ ~ 0.7 1.8

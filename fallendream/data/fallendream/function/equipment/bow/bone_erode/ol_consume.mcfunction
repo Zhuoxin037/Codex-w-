@@ -24,7 +24,9 @@ data modify storage zx:work fb.u3 set from storage zx:work be.snap.u3
 function fallendream:lib/find_by with storage zx:work fb
 
 # ② 清除「噬心」(统一入口; by = 射手)
-data modify storage zx:work a set value {target:"@e[tag=zx.be_aoe,tag=zx.status.shixin]",mark:"shixin",by:"@a[tag=zx.mc_by,limit=1]"}
+#   目标 = ②.2 的"受击前带噬心"快照 —— 不用 zx.status.shixin 现场判,
+#   因为 ③ 打伤害可能已经把某些生物身上的噬心吃掉/换掉了。
+data modify storage zx:work a set value {target:"@e[tag=zx.be_had]",mark:"shixin",by:"@a[tag=zx.mc_by,limit=1]"}
 function fallendream:lib/mark_consume
 
 # ③ 表现(噬心被抽走的青黑残影)

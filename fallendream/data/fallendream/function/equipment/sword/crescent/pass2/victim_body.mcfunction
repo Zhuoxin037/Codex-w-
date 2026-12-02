@@ -10,7 +10,11 @@
 # ============================================================
 
 # ① 追加伤害: 基础攻击力 ×4
+# 原版 ×4 / 超限 ×6(2026-12-02)
+scoreboard players set #crs_am zx.meta 4
+execute if score @s zx.cr_ol matches 1 run scoreboard players set #crs_am zx.meta 6
 data modify storage manacore:in arg set value {uuid:"",attack_mul:4.0}
+execute store result storage manacore:in arg.attack_mul double 1.0 run scoreboard players get #crs_am zx.meta
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
 

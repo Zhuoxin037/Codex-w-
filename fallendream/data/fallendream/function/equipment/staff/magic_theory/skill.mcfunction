@@ -35,7 +35,7 @@ execute if score @s zx.mt_ol matches 1 run data modify storage manacore:in arg.c
 function manacore:api/cooldown/start
 scoreboard players operation @s zx.s2_rail = @s zx.j_orb
 function fallendream:equipment/armor/eagle_hat/orb_before
-scoreboard players set @s zx.j_orb 0
+function fallendream:batch22/mage/spend_all
 function fallendream:equipment/armor/eagle_hat/orb_after
 scoreboard players operation @s zx.s2_rail_end = #now manacore.meta
 scoreboard players add @s zx.s2_rail_end 240

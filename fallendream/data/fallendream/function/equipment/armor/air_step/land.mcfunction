@@ -55,6 +55,5 @@ execute if score #as_ol zx.meta matches 0 run data modify storage manacore:in ar
 execute if score #as_ol zx.meta matches 0 run function manacore:api/mana/add
 
 # 表现（两档都给；超限的领域每跳另有一圈）
-particle minecraft:cloud ~ ~0.1 ~ 1.6 0.1 1.6 0.02 20 normal
 particle minecraft:explosion_emitter ~ ~0.2 ~ 0 0 0 0 1 normal
 playsound minecraft:block.anvil.land player @a ~ ~ ~ 0.5 1.2

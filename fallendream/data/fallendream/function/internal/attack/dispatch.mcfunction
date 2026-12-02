@@ -32,6 +32,7 @@ function fallendream:equipment/axe/chenyuan/hit
 execute unless data storage zx:combat events[-1].event{kind:"skill"} run function fallendream:equipment/axe/deep_brine/hit
 function fallendream:equipment/axe/detach/hit
 function fallendream:equipment/axe/draught/ol_hit
+function fallendream:equipment/axe/draught/hit
 function fallendream:equipment/axe/dream_reader/hit
 function fallendream:equipment/axe/grace_axe/hit
 function fallendream:equipment/axe/meteor/hit
@@ -54,6 +55,7 @@ execute unless data storage zx:combat events[-1].event{kind:"skill"} run functio
 execute unless data storage zx:combat events[-1].event{kind:"skill"} run function fallendream:equipment/sword/profane/hit
 function fallendream:equipment/sword/rebound/hit
 function fallendream:equipment/sword/remelt/hit
+function fallendream:equipment/sword/sacrifice/hit
 function fallendream:equipment/sword/thunder_wedge/hit
 function fallendream:equipment/sword/tinder/hit
 function fallendream:equipment/sword/verdict/hit

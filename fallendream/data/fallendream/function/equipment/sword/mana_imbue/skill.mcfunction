@@ -51,7 +51,7 @@ function manacore:api/cooldown/start
 # 消耗全部法球，X 记进 zx.j_im_n（口径与原版一致：只清 zx.j_orb）
 scoreboard players operation @s zx.j_im_n = @s zx.j_orb
 function fallendream:equipment/armor/eagle_hat/orb_before
-scoreboard players set @s zx.j_orb 0
+function fallendream:batch22/mage/spend_all
 function fallendream:equipment/armor/eagle_hat/orb_after
 
 # 原版到此结束

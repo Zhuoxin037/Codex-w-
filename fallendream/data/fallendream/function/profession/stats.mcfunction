@@ -56,3 +56,5 @@ scoreboard players operation @s zx.j_sel = #jhat zx.meta
 
 execute if score @s zx.job matches 2 run data modify storage zx:work j_attack_migrate.uuid set from storage zx:data self.uuid
 execute if score @s zx.job matches 2 run function fallendream:profession/attack_precision_migrate with storage zx:work j_attack_migrate
+
+execute if score @s zx.job matches 4 if items entity @s armor.chest *[custom_data~{zx:["shared_fate"]}] run function fallendream:batch22/shared_fate/stats

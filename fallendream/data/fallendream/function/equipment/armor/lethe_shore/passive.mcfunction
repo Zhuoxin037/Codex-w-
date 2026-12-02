@@ -34,6 +34,19 @@ execute unless score #on zx.meta matches 1 if entity @s[tag=zx.lethe] run functi
 #   ★ 排在 ④ 之后: 已经因摘下清掉的不会再走这里
 execute if score #on zx.meta matches 1 if entity @s[tag=zx.lethe] if score @s zx.lt_end <= #now manacore.meta run function fallendream:equipment/armor/lethe_shore/end_lethe
 
+# ⑤.5 残念期间: 屏幕压暗 + 四周紫黑
+#   ★ 两层配合:
+#     ① darkness —— 原版唯一能把整个画面压暗的手段(监守者/远古城市那种一层层收暗),
+#        每秒续 2 秒, 保证 3 秒残念全程不断。
+#     ② 屏罩 —— 资源包里那张紫黑压边贴图(fallendream:vignette 的 U+E200)经
+#        see_through 文字层贴在眼前 0.5 格, 中心透明、只有四周压色。
+#        生成/定位见 equip/fx/lethe_shore/vig_on, 每刻由 core/tick 贴回眼前。
+#   ★ hideParticles=true: 别在身体周围爆黑烟, 要的是画面感, 不是粒子。
+#   ★ 原来那圈"眼高暗紫雾"粒子已撤(2026-12-01): 资源包真能画出屏幕压边了,
+#     再放一圈世界里的雾只会和压边叠成"冒烟", 观感更差。函数文件留着备用。
+#   ★ 排在 ⑤ 之后: 到期这一秒 tag 已摘, 不会再压一次; 屏罩由 end_lethe/clear 收。
+execute if entity @s[tag=zx.lethe] run effect give @s minecraft:darkness 2 0 true
+
 # ⑥ 残念期间: 每秒回 20 魔力
 #   ★ 排在 ⑤ 之后 —— end_lethe 已经把 tag 摘了, 到期的这一秒不再回魔
 #     (回魔是"在此状态下"的, 状态结束的那一秒不该再吃一次)

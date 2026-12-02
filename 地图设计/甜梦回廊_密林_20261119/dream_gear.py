@@ -13,6 +13,8 @@ from training_world import NS, STORE, sign
 
 RARITIES = ("常器", "异器", "精器", "秘器", "禁器")
 COLORS = ("white", "gray", "aqua", "gold", "red")
+# 用户 2026-12-02：同一职业里武器和盔甲混在一页，找不到东西 ⇒ 职业下面再分类型。
+CATS = (("武器", ("sword", "axe", "bow", "staff")), ("盔甲", ("armor",)), ("道具", ("tool",)))
 BENCH = "275.5 78 38.5"
 BENCH_TAG = "sd.training_ol_touch"
 CATALOG = LOBBY+"practice/catalog/"
@@ -56,7 +58,41 @@ def training_catalog(mc,f):
                                                  if groups[str(i)]))),
        "tellraw @s "+literal(button("装备架",100,"gray")))
     dispatch=[f"execute if score #input sd.floor matches 111 run return run function {CATALOG}jobs"]
-    page_id=120
+    state={"page":300,"cat":160}
+
+    def emit_pages(heading,pool,color,back):
+        """写一档的分页；返回首页号。back=(按钮文字, 菜单编号)。"""
+        first=state["page"]
+        pages=(len(pool)+7)//8
+        for index in range(pages):
+            page=state["page"]
+            nav=[(back[0],back[1],"gray")]
+            if index:
+                nav.append(("上一页",page-1,"aqua"))
+            if index+1<pages:
+                nav.append(("下一页",page+1,"aqua"))
+            mc(f"lobby/practice/pages/{page}",
+               say(f"{heading}  {index+1}/{pages}","aqua"),say("悬停预览 · 点击领取"),
+               *preview_rows(pool[index*8:index*8+8],grants,color),
+               "tellraw @s "+literal(menu_buttons(nav)))
+            dispatch.append(f"execute if score #input sd.floor matches {page} run return run function {LOBBY}practice/pages/{page}")
+            state["page"]+=1
+        return first
+
+    def emit_tiers(rel,title,pool,menu_code,back_label,back_code):
+        """稀有度菜单 + 各档分页。rel 形如 practice/catalog/0。"""
+        menu=[]
+        for tier in range(1,6):
+            sub=[row for row in pool if row["tier"]==tier]
+            if not sub:
+                continue
+            sub.sort(key=lambda row: (row["category"],row["name"]))
+            menu.append((RARITIES[tier-1],state["page"],COLORS[tier-1]))
+            emit_pages(f"{title} · {RARITIES[tier-1]}",sub,COLORS[tier-1],(back_label,menu_code))
+        mc(f"lobby/{rel}",say(title,"aqua"),"tellraw @s "+literal(menu_buttons(menu)),
+           "tellraw @s "+literal(button(back_label,back_code,"gray")))
+        dispatch.append(f"execute if score #input sd.floor matches {menu_code} run return run function {LOBBY}{rel}")
+
     for group,title,menu_code,back_code in (
         ("0","通用装备",110,100),
         *((str(i),name,113+i,111) for i,name in enumerate(JOBS[1:],1)),
@@ -64,39 +100,30 @@ def training_catalog(mc,f):
     ):
         if not groups[group]:
             continue
-        menu=[]
-        tiers=((0,groups[group]),) if group=="offhand" else tuple(
-            (tier,[row for row in groups[group] if row["tier"]==tier]) for tier in range(1,6))
-        for tier,pool in tiers:
-            if not pool:
-                continue
-            rarity=RARITIES[tier-1] if tier else title
-            color=COLORS[tier-1] if tier else "aqua"
-            menu.append((rarity,page_id,color))
-            pool.sort(key=lambda row: (row["category"],row["name"]))
-            pages=(len(pool)+7)//8
-            for index in range(pages):
-                heading=f"{title} · {rarity}" if tier else title
-                nav=[("稀有度",menu_code,"gray")] if tier else [("装备架",100,"gray")]
-                if index:
-                    nav.append(("上一页",page_id-1,"aqua"))
-                if index+1<pages:
-                    nav.append(("下一页",page_id+1,"aqua"))
-                mc(f"lobby/practice/pages/{page_id}",
-                   say(f"{heading}  {index+1}/{pages}","aqua"),say("悬停预览 · 点击领取"),
-                   *preview_rows(pool[index*8:index*8+8],grants,color),
-                   "tellraw @s "+literal(menu_buttons(nav)))
-                dispatch.append(f"execute if score #input sd.floor matches {page_id} run return run function {LOBBY}practice/pages/{page_id}")
-                page_id+=1
         if group=="offhand":
-            target=f"{LOBBY}practice/pages/{menu[0][1]}"
-        else:
-            target=CATALOG+group
-            mc(f"lobby/practice/catalog/{group}",say(title,"aqua"),
-               "tellraw @s "+literal(menu_buttons(menu)),
-               "tellraw @s "+literal(button("返回",back_code,"gray")))
-        dispatch.append(f"execute if score #input sd.floor matches {menu_code} run return run function {target}")
-    lines=[line for line in route if f"run return run function {LOBBY}practice/pages/" not in line]
+            pool=sorted(groups[group],key=lambda row: (row["category"],row["name"]))
+            first=emit_pages(title,pool,"aqua",("装备架",100))
+            dispatch.append(f"execute if score #input sd.floor matches {menu_code} run return run function {LOBBY}practice/pages/{first}")
+            continue
+        buckets=[(cat,[row for row in groups[group] if row["category"] in cats]) for cat,cats in CATS]
+        buckets=[(cat,pool) for cat,pool in buckets if pool]
+        if len(buckets)<=1:
+            # 只有一类时装不装类型层都一样，直接给稀有度菜单，少一次点击。
+            emit_tiers(f"practice/catalog/{group}",title,groups[group],menu_code,"返回",back_code)
+            continue
+        cells=[]
+        for cat,pool in buckets:
+            code=state["cat"]
+            state["cat"]+=1
+            cells.append((f"{cat} {len(pool)}",code,"aqua"))
+            emit_tiers(f"practice/catalog/{group}_{code}",f"{title} · {cat}",pool,code,title,menu_code)
+        mc(f"lobby/practice/catalog/{group}",say(title,"aqua"),
+           "tellraw @s "+literal(menu_buttons(cells)),
+           "tellraw @s "+literal(button("返回",back_code,"gray")))
+        dispatch.append(f"execute if score #input sd.floor matches {menu_code} run return run function {CATALOG}{group}")
+    # 派发段重写：页与目录行全部由本函数托管，先剔旧再插，避免多次重跑堆积重复行。
+    lines=[line for line in route
+           if "/practice/pages/" not in line and "/practice/catalog/" not in line]
     first_grant=next(i for i,line in enumerate(lines) if "run return run give @s" in line)
     write(path,"\n".join([*lines[:first_grant],*dispatch,*lines[first_grant:]]))
 

@@ -45,22 +45,33 @@ data modify storage zx:work a.num set from entity @s data.zx.dmg
 data modify storage zx:work a.s2_b_num set value {n:0,d:1}
 data modify storage zx:work a.s2_b_num set from entity @s data.zx.s2_b_dmg
 function fallendream:lib/num/plain
-data modify storage zx:work a.target set value "@e[type=!#fallendream:no_damage,distance=..1]"
+# 伤害半径: 常态 1 格; 本次攻击命中的那只附有「渊海」时 1.5 格（超限雷楔 3 格）。
+#   ★ 判据在 hit/victim_body ④.5 里定好（那时还能按 UUID 精确判"命中的那只"），
+#     这里只读结论 —— 落点已经是"命中位置", 再按距离猜会把路过的算进去。
+#   ★ 选择器半径只能字面量 ⇒ 按三档各写一条, 先摘标签再按档圈, 三档互斥。
+tag @e[tag=zx.twg_hit] remove zx.twg_hit
+execute unless data storage zx:work twgx{wide:1b} run tag @e[type=!#fallendream:no_damage,distance=..1] add zx.twg_hit
+execute if data storage zx:work twgx{wide:1b} unless entity @s[tag=zx.twg_ol] run tag @e[type=!#fallendream:no_damage,distance=..1.5] add zx.twg_hit
+execute if data storage zx:work twgx{wide:1b} if entity @s[tag=zx.twg_ol] run tag @e[type=!#fallendream:no_damage,distance=..3] add zx.twg_hit
+data modify storage zx:work a.target set value "@e[tag=zx.twg_hit]"
 data modify storage zx:work a.type set value "minecraft:player_attack"
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type
 data modify storage zx:work a.u0 set from entity @s data.zx.u[0]
 data modify storage zx:work a.u1 set from entity @s data.zx.u[1]
 data modify storage zx:work a.u2 set from entity @s data.zx.u[2]
 data modify storage zx:work a.u3 set from entity @s data.zx.u[3]
+#   ★ uncapped: 落雷与这一下平A命中同刻, 不加会被无敌帧吃掉(闪电白劈、范围无伤)
+data modify storage zx:work a.uncapped set value 1b
 function fallendream:internal/attack/submit_extra
 
 # ④.5 超限: 被这一道雷命中的生物挂上"雷楔"持续伤害
 #   ★ 放在本件伤害**之后** ★ 文案是"被闪电命中**后**的 3 秒内每秒都会受到…";
 #     放在前面的话这一发主伤也会踩上 DoT 的节拍(观感上多跳一次)。
 #   ★ 只对超限雷楔(带 zx.twg_ol)生效 ★ 原版文案里没有这一段。
-#   ★ 选择器 distance=..1 与 ④ 的 `a.target` 完全一致 —— "对其 1 格内的生物"是同一批,
-#     两处写不同的半径迟早会出现"吃到主伤却没吃到 DoT"的鬼故事。
-execute if entity @s[tag=zx.twg_ol] as @e[type=!#fallendream:no_damage,distance=..1] at @s run function fallendream:equipment/sword/thunder_wedge/ol_dot_apply
+#   ★ 名单复用 ④ 的 zx.twg_hit(半径已按渊海档定好) —— 两处写不同的半径迟早会
+#     出现"吃到主伤却没吃到 DoT"的鬼故事。
+execute if entity @s[tag=zx.twg_ol] as @e[tag=zx.twg_hit] at @s run function fallendream:equipment/sword/thunder_wedge/ol_dot_apply
+tag @e[tag=zx.twg_hit] remove zx.twg_hit
 
 # ⑤ "自身召唤闪电"的公共收尾钩子(跨武器效果)
 #   ★ 排在本件自己的伤害**之后**(RULES 坑 154 ①);
@@ -72,3 +83,6 @@ tag @a remove zx.mc_by
 particle minecraft:electric_spark ~ ~0.6 ~ 0.7 0.9 0.7 0.2 40 normal
 particle minecraft:end_rod ~ ~0.3 ~ 0.4 0.4 0.4 0.1 12 normal
 playsound minecraft:entity.lightning_bolt.impact player @a ~ ~ ~ 0.9 1.2
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/thunder_wedge/pillar

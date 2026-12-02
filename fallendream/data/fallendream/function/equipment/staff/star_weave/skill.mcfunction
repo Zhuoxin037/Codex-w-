@@ -15,7 +15,7 @@ function fallendream:lib/uuid
 scoreboard players add @s zx.j_orb 0
 scoreboard players operation #weave_pulses zx.meta = @s zx.j_orb
 function fallendream:equipment/armor/eagle_hat/orb_before
-scoreboard players set @s zx.j_orb 0
+function fallendream:batch22/mage/spend_all
 function fallendream:equipment/armor/eagle_hat/orb_after
 data modify storage manacore:in arg set value {uuid:"",id:"fallendream:star_weave",type:"star_weave",duration_seconds:1.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid

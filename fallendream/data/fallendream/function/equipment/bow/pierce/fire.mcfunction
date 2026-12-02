@@ -44,4 +44,6 @@ execute as @e[tag=zx.pi_on,distance=0..] run scoreboard players add #pi_n zx.met
 # ④ 逐只结算(从近到远; 每只结算完打 zx.pi_done, 递归到没有为止)
 tag @e[tag=zx.pi_done,distance=0..] remove zx.pi_done
 scoreboard players set #pi_done zx.meta 0
+#   ★ 「噬心」返球一轮只兑现一次（见 one ③.5）；这里每轮先复位门控。
+scoreboard players set #pi_orb zx.meta 0
 function fallendream:equipment/bow/pierce/one

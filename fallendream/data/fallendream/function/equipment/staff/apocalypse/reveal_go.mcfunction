@@ -75,3 +75,6 @@ function fallendream:equipment/staff/apocalypse/visual/world_burst
 #   ★ ×1.5 的判据不受影响(仍是 ap_on ≤ 3, 只有三页才有第 3 次灾示)。
 #   ★ 必须排在 ⑦ 之后: 上面 ③ 算伤害、⑥ 判 >500 都还要用 ap_cur。
 scoreboard players set @s zx.ap_cur 0
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/apocalypse/sigil

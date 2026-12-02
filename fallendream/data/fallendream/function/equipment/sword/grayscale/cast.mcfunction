@@ -57,15 +57,38 @@ function manacore:api/cooldown/start
 data modify storage manacore:in arg set value {uuid:"",other_mul:0.08}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
+#   ★ 中间值存 gsc(不是 gs) —— `zx:work gs` 是钩丝(gousi)的键, 撞了会互相整段覆盖。
+data modify storage zx:work gsc.dmg set from storage manacore:out r.damage
+data modify storage zx:work gsc.s2b set value {n:0,d:1}
+data modify storage zx:work gsc.s2b set from storage manacore:out r.s2_b_damage
 
-# ⑥ 圈定"自身 2 格内", 一次性打出去
+# ⑤.5 「流火」目标这一次伤害 +10%（2026-11-27 联动稿）
+#   原文："若其附有「流火」，则这次伤害提高 10%。"
+#   ★ 用 independent_multiplier:1.1 再跑一次 calc, 不去拿 double 值做命令内乘法。
+#   ★ 第二次 calc 时 mm_add 已被上一步的 take 清掉(hook_calc 第 ① 步直接 return),
+#     所以不会把「最大魔力值技能倍率」重复吃两次。
+data modify storage manacore:in arg set value {uuid:"",other_mul:0.08,independent_multiplier:1.1}
+data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
+function manacore:api/damage/calc
+data modify storage zx:work gsc.dmg_lh set from storage manacore:out r.damage
+data modify storage zx:work gsc.s2b_lh set value {n:0,d:1}
+data modify storage zx:work gsc.s2b_lh set from storage manacore:out r.s2_b_damage
+
+# ⑥ 圈定"自身 2 格内", 按带不带「流火」分两组打(带的那组吃 ⑤.5 的 +10%)
 tag @e[tag=zx.gs_hit,distance=0..] remove zx.gs_hit
 execute at @s run tag @e[type=!#fallendream:no_damage,distance=..2] add zx.gs_hit
-data modify storage zx:in arg set value {target:"@e[tag=zx.gs_hit]",damage:0.0}
-data modify storage zx:in arg.damage set from storage manacore:out r.damage
+
+data modify storage zx:in arg set value {target:"@e[tag=zx.gs_hit,tag=!zx.status.liuhuo]",damage:0.0}
+data modify storage zx:in arg.damage set from storage zx:work gsc.dmg
 data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
-data modify storage zx:in arg.s2_b_damage set from storage manacore:out r.s2_b_damage
-execute at @s run function fallendream:internal/attack/api_skill
+data modify storage zx:in arg.s2_b_damage set from storage zx:work gsc.s2b
+execute at @s if entity @e[tag=zx.gs_hit,tag=!zx.status.liuhuo,distance=0..] run function fallendream:internal/attack/api_skill
+
+data modify storage zx:in arg set value {target:"@e[tag=zx.gs_hit,tag=zx.status.liuhuo]",damage:0.0}
+data modify storage zx:in arg.damage set from storage zx:work gsc.dmg_lh
+data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
+data modify storage zx:in arg.s2_b_damage set from storage zx:work gsc.s2b_lh
+execute at @s if entity @e[tag=zx.gs_hit,tag=zx.status.liuhuo,distance=0..] run function fallendream:internal/attack/api_skill
 
 # ⑦ 逐只: 没在烧 -> 燃烧 3 秒; 已在烧 -> 改附加「流火」
 #   ★ 放在伤害**之后**: 被这一下打死的自然不在 zx.gs_hit 里了, 不会给尸体点火。

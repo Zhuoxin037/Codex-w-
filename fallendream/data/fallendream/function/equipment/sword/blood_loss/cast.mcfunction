@@ -23,19 +23,24 @@
 # ⓪ 撤销自己的进度(自撤销型进度首行必须 revoke)
 advancement revoke @s only fallendream:equipment/sword/blood_loss
 
+# ⓪.5 超限分档(2026-12-02): 魔力 240 / ×0.4 / 5 层追加范围段
+function fallendream:equipment/sword/blood_loss/is_ol
+
 # ① 血够不够: 0 层直接放不出来
 scoreboard players add @s zx.bld_n 0
 execute if score @s zx.bld_n matches ..0 run tellraw @s [{"text":"「心血」不足，先用近战命中附有「噬心」的生物积攒","color":"red"}]
 execute if score @s zx.bld_n matches ..0 run return fail
 
-# ② 拿 uuid + 只读检查(冷却 24 秒 / 魔力 120)
+# ② 拿 uuid + 只读检查(冷却 24 秒 / 魔力: 原版 120 / 超限 240)
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:blood_loss",mana:120.0}
+execute if score #bld_ol zx.meta matches 1 run data modify storage manacore:in arg.mana set value 240.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/skill/check
 execute if data storage manacore:out r{reason:"cooldown"} run tellraw @s [{"text":"失血冷却中，还剩 ","color":"red"},{"nbt":"r.remaining","storage":"manacore:out"},{"text":" tick","color":"red"}]
-execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足（需要 120）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} unless score #bld_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 120）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} if score #bld_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 240）","color":"red"}]
 execute unless data storage manacore:out r{success:1b} run return fail
 
 # ③ 沿准星找"前方 5 格内的一个生物"(只读; 命中者打 zx.bld_tgt)
@@ -52,8 +57,9 @@ execute anchored eyes run function fallendream:equipment/sword/blood_loss/ray
 execute unless entity @e[tag=zx.bld_tgt,distance=0..] run tellraw @s [{"text":"准星前方 5 格内没有生物","color":"red"}]
 execute unless entity @e[tag=zx.bld_tgt,distance=0..] run return fail
 
-# ⑤ 扣魔力 -120
+# ⑤ 扣魔力(原版 120 / 超限 240)
 data modify storage manacore:in arg set value {uuid:"",value:120.0}
+execute if score #bld_ol zx.meta matches 1 run data modify storage manacore:in arg.value set value 240.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute if data storage manacore:out r{success:0b} run return fail
@@ -63,10 +69,11 @@ data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:blood_
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 
-# ⑦ 算伤害: 最大生命值 ×0.35×X
+# ⑦ 算伤害: 最大生命值 ×0.35(原版) / ×0.4(超限) ×X
 #   ★ 走 calc 的 health_ratio(生命项, 见 manacore:api/damage/calc 的字段表) ★
-#   health_ratio 是 double, 而 0.35×X 是动态的 ⇒ 先用计分板算 35×X, 再按 0.01 缩放写回。
+#   health_ratio 是 double, 而 0.4×X 是动态的 ⇒ 先用计分板算 40×X, 再按 0.01 缩放写回。
 scoreboard players set #bld_r zx.meta 35
+execute if score #bld_ol zx.meta matches 1 run scoreboard players set #bld_r zx.meta 40
 scoreboard players operation #bld_r zx.meta *= @s zx.bld_n
 data modify storage manacore:in arg set value {uuid:"",health_ratio:0.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
@@ -88,8 +95,14 @@ scoreboard players operation #heal_pt zx.meta *= #bld_pct zx.meta
 scoreboard players operation #heal_pt zx.meta /= #100 zx.meta
 function fallendream:lib/heal
 
-# ⑩ 消耗全部「心血」
+# ⑨.5 超限: 本次消耗满 5 层 -> 主目标 3 格内全体同额真伤 + 噬心 + 流失 5%
+scoreboard players set #bld_full zx.meta 0
+execute if score #bld_ol zx.meta matches 1 if score @s zx.bld_n matches 5.. run scoreboard players set #bld_full zx.meta 1
+execute if score #bld_full zx.meta matches 1 run function fallendream:equipment/sword/blood_loss/aoe_full
+
+# ⑩ 消耗全部「心血」, 并同步最大生命加成(0 层 -> 全部撤掉)
 scoreboard players set @s zx.bld_n 0
+function fallendream:equipment/sword/blood_loss/hp_sync
 
 # ⑪ 表现: 一束血色从准星那一点抽回来
 execute at @e[tag=zx.bld_tgt,distance=0..,limit=1] run particle minecraft:dust{color:[0.6,0.02,0.05],scale:1.8} ~ ~1 ~ 0.5 0.7 0.5 0.03 22 normal

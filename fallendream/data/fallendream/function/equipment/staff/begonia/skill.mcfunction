@@ -94,3 +94,6 @@ execute as @e[tag=zx.bg_src,distance=0..] at @s run function fallendream:equipme
 execute at @s run particle minecraft:nautilus ~ ~1 ~ 2.0 0.6 2.0 0.05 24 normal
 execute at @s run playsound minecraft:entity.elder_guardian.ambient_land player @a ~ ~ ~ 0.8 0.9
 tag @e[tag=zx.bg_src,distance=0..] remove zx.bg_src
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/begonia/sigil

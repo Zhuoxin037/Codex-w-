@@ -26,22 +26,29 @@
 
 advancement revoke @s only fallendream:equipment/sword/crescent
 
+# 超限分档(2026-12-02)
+function fallendream:equipment/sword/crescent/is_ol
+scoreboard players operation @s zx.cr_ol = #crs_ol zx.meta
+
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
 
 # ① 只读检查: 冷却 + 魔力 240
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:crescent",mana:240.0}
+execute if score #crs_ol zx.meta matches 1 run data modify storage manacore:in arg.mana set value 320.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/skill/check
 
 execute if data storage manacore:out r{reason:"cooldown"} run tellraw @s [{"text":"缺月冷却中，还剩 ","color":"red"},{"nbt":"r.remaining","storage":"manacore:out"},{"text":" tick","color":"red"}]
-execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足（需要 240）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} unless score #crs_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 240）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} if score #crs_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 320）","color":"red"}]
 execute unless data storage manacore:out r{success:1b} run return fail
 
 # ★ 这里**不**要求"附近有目标" —— 原文的收益主体是"冻结冷却", 没怪时也应当能放。
 
 # ② 扣魔力 -240
 data modify storage manacore:in arg set value {uuid:"",value:240.0}
+execute if score #crs_ol zx.meta matches 1 run data modify storage manacore:in arg.value set value 320.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute if data storage manacore:out r{success:0b} run return fail

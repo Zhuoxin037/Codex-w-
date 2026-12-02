@@ -1,12 +1,30 @@
 """A party chooses one floor tool and confirms any change before spending it."""
-from tarot_floor import F,T,R,S,M,ACTIVE,PLAYERS,CARDS,SCENE_PLAYING,j
+from tarot_floor import F,T,R,S,M,ACTIVE,PLAYERS,CARDS,SCENE_PLAYING,card_faces,j,snbt
 
 
 KEY="minecraft:paper[minecraft:custom_data~{ft_tool:1b}]"
+# 2026-11-29：道具也要有 lore（用户要求：只有道具有 lore，那就按包内标准写）。
+TOOL_LINE={"mirror":"右键：把本层塔罗牌翻到另一面。","blank":"右键：把本层塔罗牌换成另一张。"}
+
+
+def tool_lore(key):
+    return snbt([{"text":"✦ 塔罗道具","color":"gold","bold":True,"italic":False},
+                 {"text":" ","italic":False},
+                 {"text":TOOL_LINE[key],"color":"gray","italic":False},
+                 {"text":"每层只能取一次。","color":"dark_gray","italic":False}])
 
 
 def tap(text,number,color):
     return {"text":text,"color":color,"click_event":{"action":"run_command","command":f"/trigger sd.floor_cmd set {number}"}}
+
+
+def preview_rows():
+    return (
+        f"execute store result storage {S} vote.reverse int 1 run scoreboard players get #turn_card {M}",
+        *(f'execute if data storage {S} vote{{card:{i},reverse:{rev}}} run data modify storage {S} vote merge value '
+          f'{{title:{snbt(name + " · " + side)},detail:{snbt(" ".join(paragraphs))}}}'
+          for i,(key,name) in CARDS.items() for rev,(side,paragraphs,_) in enumerate(card_faces(key))),
+    )
 
 
 def tools(p):
@@ -45,6 +63,7 @@ def tools(p):
         p.ft("tool/give_"+key,
              f'give @s minecraft:paper[minecraft:custom_data={{ft_tool:1b,ft_kind:{index}}},'
              f'minecraft:item_model="fallentarot:{model}",minecraft:item_name={{text:"{label}",color:"light_purple",italic:false}},'
+             f'minecraft:lore={tool_lore(key)},'
              'minecraft:consumable={consume_seconds:3600,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false},minecraft:max_stack_size=1]')
         p.ft("tool/use_"+key,
              f"advancement revoke @s only {T}{key}",
@@ -63,16 +82,12 @@ def tools(p):
         f"scoreboard players operation #turn_card {M} -= #reverse {M}",
         f"function {T}tool/preview")
     p.ft("tool/offer_blank",
-        f"execute store result score #new_card {M} run random value 1..2 fallentarot:cards",
+        f"execute store result score #new_card {M} run random value 1..{len(CARDS)-1} fallentarot:cards",
         f"execute if score #new_card {M} >= #card {M} run scoreboard players add #new_card {M} 1",
         f"execute store result storage {S} vote.card int 1 run scoreboard players get #new_card {M}",
         f"execute store result score #turn_card {M} run random value 0..1 fallentarot:cards",
         f"function {T}tool/preview")
-    p.ft("tool/preview",
-        f"execute store result storage {S} vote.reverse int 1 run scoreboard players get #turn_card {M}",
-        *(f'execute if data storage {S} vote{{card:{i},reverse:{rev}}} run data modify storage {S} vote merge value '
-          f'{{title:"{name} · {side}",detail:"{detail}"}}'
-          for i,(_,name,up,down) in CARDS.items() for rev,side,detail in ((0,"正位",up),(1,"逆位",down))))
+    p.ft("tool/preview", *preview_rows())
     p.ft("tool/render",
         f'$tellraw {PLAYERS} ['+'{text:"◇  $(title)",color:"light_purple",bold:true},{text:"\\n$(detail)",color:"white"},'
         +j({"text":"\n"})+","+j(tap("[确认]",242,"green"))+","+j({"text":"  "})+","+j(tap("[取消]",243,"gray"))+"]")
@@ -102,4 +117,7 @@ def tools(p):
         f"execute store result storage {S} refresh.cell int 1 run scoreboard players get @s zx.rg_room",
         f"function {T}fool/visit with storage {S} refresh",
         "execute if entity @s[tag=rgp.open] run function fallenroute:floor/close")
-    p.mc(F+"run/recycle_kit",f"clear @s {KEY}",*p.read(F+"run/recycle_kit"))
+    # 退场回收：补一行清塔罗道具。已有就别再插（重跑本脚本会重复累积）。
+    kit=p.read(F+"run/recycle_kit")
+    line=f"clear @s {KEY}"
+    p.mc(F+"run/recycle_kit", *([line] if line not in kit else []), *kit)

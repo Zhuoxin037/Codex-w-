@@ -34,6 +34,15 @@ execute at @s run function fallendream:internal/attack/api_extra
 execute if score @s zx.mt_keep matches 0 if entity @e[tag=zx.mt_hit] run effect give @e[tag=zx.mt_hit] minecraft:slowness 2 1 true
 execute if score @s zx.mt_keep matches 1 if entity @e[tag=zx.mt_hit] run effect give @e[tag=zx.mt_hit] minecraft:slowness 3 1 true
 
+# ③.5 熔星形态: 陨石砸中**本次之前就带「流火」**的生物 -> 该「流火」转「夜火」
+#   ★ 必须排在 ③.7 挂流火**之前** —— 只有此刻还带着 liuhuo 的才算"命中前已附有"。
+#   ★ 基础版与超限版同一条文案("期间陨石命中附有「流火」的生物时…每次技能仅限 1 次"),
+#     共用这一处; 每次技能 1 次由 zx.mt_nf 管(cast 清零)。
+execute if score @s zx.mt_on matches 1.. run function fallendream:equipment/axe/meteor/turn_night
+
+# ③.7 之后使其附加「流火」
+execute if entity @e[tag=zx.mt_hit,distance=0..] at @s run function fallendream:tag/mark {target:"@e[tag=zx.mt_hit,distance=0..]",mark:"liuhuo"}
+
 # ④ 表现: 一道火柱从高处砸下来 + 落地炸开
 execute at @e[tag=zx.mt_hit] run particle minecraft:flame ~ ~7 ~ 0.2 0.2 0.2 0.08 12 normal
 execute at @e[tag=zx.mt_hit] run particle minecraft:lava ~ ~5 ~ 0.2 0.2 0.2 0.0 8 normal

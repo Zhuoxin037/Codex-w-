@@ -15,13 +15,13 @@ execute unless items entity @s armor.chest *[minecraft:custom_data~{zx:["crimson
 
 # ①.5 分档：超限·绯缝（2026-11-22）
 #   ★ 超限文案没有"该效果 6 秒内最多触发一次"这句 ⇒ 超限**不节流** ★
-scoreboard players set #cr_ol zx.meta 0
-execute if items entity @s armor.chest *[minecraft:custom_data~{zx:["crimson_seam"],ol:"crimson_seam"}] run scoreboard players set #cr_ol zx.meta 1
+scoreboard players set #csm_ol zx.meta 0
+execute if items entity @s armor.chest *[minecraft:custom_data~{zx:["crimson_seam"],ol:"crimson_seam"}] run scoreboard players set #csm_ol zx.meta 1
 
 # ② 6 秒节流（只限基础版；账本存"下次可触发刻"）
 scoreboard players set #cr_due zx.meta 0
 execute store result score #cr_due zx.meta run scoreboard players get @s zx.cr_cd
-execute if score #cr_ol zx.meta matches 0 if score #cr_due zx.meta > #now manacore.meta run return 0
+execute if score #csm_ol zx.meta matches 0 if score #cr_due zx.meta > #now manacore.meta run return 0
 
 # ③ 要回多少 = 最大生命值 × 5%（取整，向下）
 #    ★ 读**原版属性**而不是面板账本（同 lib/heal / 殓丝 on_hurt 的口径，
@@ -45,7 +45,7 @@ scoreboard players operation @s zx.cr_cd += #120 zx.meta
 # ⑥ 超限：本次真伤回血同时推进套装状态（30 秒 = 600 刻）
 #   ★ "未激活套装"= zx.ns_set_end 未打开（针眠与绯缝共用的那个开关，见针眠 ol_set）★
 #   ★ 两分支互斥：先判"未激活"，已激活的才去开强化窗口，绝不能一次同时开两个 ★
-execute unless score #cr_ol zx.meta matches 1 run return 0
+execute unless score #csm_ol zx.meta matches 1 run return 0
 execute if score @s zx.ns_set_end > #now manacore.meta run scoreboard players operation @s zx.cr_ol_end = #now manacore.meta
 execute if score @s zx.ns_set_end > #now manacore.meta run scoreboard players add @s zx.cr_ol_end 600
 scoreboard players operation @s zx.ns_set_end = #now manacore.meta

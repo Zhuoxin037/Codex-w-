@@ -1,12 +1,15 @@
 # ============================================================
-# fallendream:lib/thp/apply —— 挂 max_absorption 上限 + 发吸收药水（宏 {amp,mod}）
+# fallendream:lib/thp/apply —— 挂精确吸收（宏 {amp,mod,seconds}）
 # ------------------------------------------------------------
-# 【宏参数】zx:work thp {amp:<amplifier,0 起>, mod:<≤0 的增量>}
+# 【宏参数】amp 为效果等级（从 0 起），mod 为吸收上限修正，
+#   seconds 为**原版吸收效果**的持续秒数。
 # 【执行者】玩家(@s)
 # 【★ 数值只能字面量 ★】`attribute ... modifier add` 与 `effect give` 的等级都
 #   吃不了计分项，只能靠宏展开（同 lib/heal_up / lib/mana/* 的写法）。
+# 【★ 为什么 seconds 必须由调用方给 ★】2026-11-29 用户报「静穹写 4 秒，实际 60 秒」：
+#   这里以前把 60 写死，共享池（batch21/shield）按 4/5/8 秒到期、效果却挂 60 秒，
+#   文案与手感对不上。现在一律按池里**最近一层**的剩余时间下发，池每变动一次
+#   （新的层 / 到期一层）都会重挂一次，所以数值始终跟文案一致。
 # ============================================================
 
-$attribute @s minecraft:max_absorption modifier add fallendream:thp_cap $(mod) add_value
-$effect give @s minecraft:absorption 60 $(amp) true
-tag @s add zx.thp_on
+$function fallendream:lib/thp/apply_timed {amp:$(amp),mod:$(mod),seconds:$(seconds)}

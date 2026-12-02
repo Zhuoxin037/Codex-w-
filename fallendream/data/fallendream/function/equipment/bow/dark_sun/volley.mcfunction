@@ -44,7 +44,8 @@ data modify storage zx:work ds.sdmg set value 0.0
 data modify storage zx:work ds.sdmg set from storage manacore:out r.damage
 data modify storage zx:work ds.s2_b_sdmg set value {n:0,d:1}
 data modify storage zx:work ds.s2_b_sdmg set from storage manacore:out r.s2_b_damage
-data modify storage zx:work a set value {target:"@e[tag=zx.ds_t]",damage:0.0,type:"minecraft:player_attack",u0:0,u1:0,u2:0,u3:0}
+#   ★ uncapped: 影矢与"这一箭本身"同刻落在同一只身上, 不加会被无敌帧吃掉(只剩夜火)
+data modify storage zx:work a set value {target:"@e[tag=zx.ds_t]",damage:0.0,type:"minecraft:player_attack",uncapped:1b,u0:0,u1:0,u2:0,u3:0}
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type
 data modify storage zx:work a.damage set from storage zx:work ds.sdmg
 data modify storage zx:work a.s2_b_damage set value {n:0,d:1}
@@ -65,3 +66,6 @@ function fallendream:tag/mark with storage zx:work ic
 
 # ⑥ 收尾
 tag @e[tag=zx.ds_t,distance=0..] remove zx.ds_t
+
+# [特效] 画在**命中位置**(不是射手脚下)
+execute at @e[tag=zx.ds_pos,limit=1] rotated ~ 0 run function fallendream:equip/fx/dark_sun/lance

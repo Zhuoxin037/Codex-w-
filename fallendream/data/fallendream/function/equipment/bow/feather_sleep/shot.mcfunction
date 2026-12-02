@@ -43,7 +43,7 @@ function fallendream:lib/mana/pay
 #     zx.fs_paid, 它在射下一发之前不会自己归零 —— 不清掉的话"上一发付过钱"
 #     会让"这一发没蓝"的箭照样结算。
 execute if data storage manacore:out r{success:0b} run scoreboard players set @s zx.fs_paid 0
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭不会分裂出羽箭","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ④ 记下"这一发付过账"(写在**射手身上**, 不写在箭上 —— 见坑 141)

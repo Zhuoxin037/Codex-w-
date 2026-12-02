@@ -9,7 +9,7 @@ data modify storage manacore:in arg set value {uuid:"",other_mul:0.1}
 execute if score #td_ol zx.meta matches 1.. run data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.1}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
-data modify storage zx:in arg set value {target:"@e[type=!#fallendream:no_damage,distance=..2]",damage:0.0}
+data modify storage zx:in arg set value {target:"@e[type=!#fallendream:no_damage,distance=..2]",damage:0.0,uncapped:1b}
 execute if score #td_ol zx.meta matches 1.. run data modify storage zx:in arg.target set value "@e[type=!#fallendream:no_damage,distance=..3]"
 data modify storage zx:in arg.damage set from storage manacore:out r.damage
 data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
@@ -21,7 +21,14 @@ $execute at $(vx_uuid) run function fallendream:internal/attack/api_extra
 $execute unless score #td_ol zx.meta matches 1.. at $(vx_uuid) as @e[type=!#fallendream:no_damage,distance=..2] run function fallendream:equipment/sword/tinder/ignite
 $execute if score #td_ol zx.meta matches 1.. at $(vx_uuid) as @e[type=!#fallendream:no_damage,distance=..3] run function fallendream:equipment/sword/tinder/ignite
 
+# ②.5 其中**原本未燃烧**的那批附「流火」(2026-11-27 补: 文案写了、旧代码只点燃没挂标签)
+#   ★ 名单靠 ignite 的 zx.td_ign 快照 —— 点着之后 Fire 都是 100, 再判就分不出来了。
+$execute at $(vx_uuid) if entity @e[tag=zx.td_ign,distance=0..] run function fallendream:tag/mark {target:"@e[tag=zx.td_ign,distance=0..]",mark:"liuhuo"}
+tag @e[tag=zx.td_ign] remove zx.td_ign
+
 # ③ 熄灭该武器(两版共用 —— 见头部 ③; 2026-10-12 用户确认原稿漏写"并熄灭该武器")
+#   ★ 2026-12-01: 这一行原来和上面的注释挤在同一行, 整条命令被注释吃掉 ⇒ 武器永远
+#     不熄灭、打一发就一直"复燃", 也不会走 dark 的反噬分支。已拆成独立一行。
 scoreboard players set @s zx.td_on 0
 #   ★ 当刻就换回"熄灭"外观(不等下一秒 second 的兜底): 火灭了, 剑要立刻冷下来
 function fallendream:equipment/sword/tinder/visual/sync
@@ -30,7 +37,7 @@ execute at @s run playsound minecraft:block.fire.extinguish player @a ~ ~ ~ 0.8 
 
 # ④ 超限: 附有「夜火」的生物额外受到一次同样的伤害
 $execute if score #td_ol zx.meta matches 1.. at $(vx_uuid) run tag @e[type=!#fallendream:no_damage,distance=..3,tag=zx.status.yehuo] add zx.td_nf
-execute if entity @e[tag=zx.td_nf,limit=1] run data modify storage zx:in arg set value {target:"@e[tag=zx.td_nf,distance=0..]",damage:0.0}
+execute if entity @e[tag=zx.td_nf,limit=1] run data modify storage zx:in arg set value {target:"@e[tag=zx.td_nf,distance=0..]",damage:0.0,uncapped:1b}
 execute if entity @e[tag=zx.td_nf,limit=1] run data modify storage zx:in arg.damage set from storage manacore:out r.damage
 execute if entity @e[tag=zx.td_nf,limit=1] run data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
 execute if entity @e[tag=zx.td_nf,limit=1] run data modify storage zx:in arg.s2_b_damage set from storage manacore:out r.s2_b_damage
@@ -41,6 +48,9 @@ tag @e[tag=zx.td_nf,distance=0..] remove zx.td_nf
 $execute at $(vx_uuid) run particle minecraft:flame ~ ~1 ~ 0.6 0.5 0.6 0.06 24 normal
 $execute at $(vx_uuid) run particle minecraft:lava ~ ~1 ~ 0.5 0.4 0.5 0.02 8 normal
 $execute at $(vx_uuid) run playsound minecraft:item.firecharge.use player @a ~ ~ ~ 0.9 0.9
+
+# [特效] 以**被击者**为圆心（不是玩家）：范围圈 + 点燃弧
+$execute at $(vx_uuid) rotated ~ 0 run function fallendream:equip/fx/tinder/ignite
 
 # 清理 victim
 $tag $(vx_uuid) remove zx.victim

@@ -13,7 +13,9 @@
 # ============================================================
 
 # ① 追加伤害: 最大魔力 ×0.08
+# 原版 ×0.08 / 超限 ×0.09(2026-12-02)
 data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.08}
+execute if score @s zx.cr_ol matches 1 run data modify storage manacore:in arg.max_mana_mul set value 0.09
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
 
@@ -90,6 +92,9 @@ execute if score #cr_hit zx.meta matches 1 if score #cr_rk zx.meta = #cr_r zx.me
 execute if score #cr_hit zx.meta matches 1 if score #cr_rk zx.meta = #cr_r zx.meta run data modify storage manacore:in arg.skill set from storage zx:work cr.s
 execute if score #cr_hit zx.meta matches 1 if score #cr_rk zx.meta = #cr_r zx.meta run function manacore:api/cooldown/increase
 execute if score #cr_hit zx.meta matches 1 run scoreboard players add #cr_rk zx.meta 1
+
+# ③ 超限: 使自身最大魔力值 +10, 每层独立 10 秒(最多 10 层)
+execute if score @s zx.cr_ol matches 1 run function fallendream:equipment/sword/crescent/stack_add
 
 execute at @s run particle minecraft:smoke ~ ~1 ~ 0.4 0.5 0.4 0.02 12 normal
 execute at @s run playsound minecraft:block.beacon.deactivate player @a ~ ~ ~ 0.5 1.4

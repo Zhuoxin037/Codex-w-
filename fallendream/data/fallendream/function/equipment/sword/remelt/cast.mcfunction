@@ -33,7 +33,7 @@ execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔�
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ④ 起冷却 80 秒
-data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:remelt",cooldown_seconds:80.0,reduce:1b}
+data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:remelt",cooldown_seconds:75.0,reduce:1b}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 
@@ -41,7 +41,7 @@ function manacore:api/cooldown/start
 scoreboard players set @s zx.rm_on 10
 
 # ⑥ 表现(不出聊天提示, 只给画面和声音)
-execute at @s run particle minecraft:lava ~ ~1 ~ 1.6 0.7 1.6 0.02 24 normal
+execute at @s rotated ~ 0 run function fallendream:equip/fx/remelt/burst
 execute at @s run particle minecraft:flame ~ ~1 ~ 1.2 0.6 1.2 0.03 30 normal
 execute at @s run playsound minecraft:block.lava.extinguish player @a ~ ~ ~ 0.9 0.9
 execute at @s run playsound minecraft:item.firecharge.use player @a ~ ~ ~ 0.8 0.8

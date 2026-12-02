@@ -427,6 +427,7 @@ advancement revoke @a only fallendream:equipment/staff/firefly_staff
 advancement revoke @a only fallendream:equipment/staff/star_burial
 advancement revoke @a only fallendream:equipment/staff/star_burial_hit
 advancement revoke @a only fallendream:equipment/staff/star_weave
+advancement revoke @a only fallendream:equipment/staff/symphony
 advancement revoke @a only fallendream:equipment/staff/world_parting
 advancement revoke @a only fallendream:equipment/sword/contract_rift
 advancement revoke @a only fallendream:equipment/sword/contract_rift_hit
@@ -521,3 +522,15 @@ advancement revoke @a only fallendream:overlimit/chengxing
 
 advancement revoke @a only fallendream:internal/attack_melee
 advancement revoke @a only fallendream:internal/attack_arrow
+
+advancement revoke @a only fallendream:equipment/batch22_hurt
+
+# ---- 八剑超限石(2026-12-02) ----
+advancement revoke @a only fallendream:overlimit/aftersound
+advancement revoke @a only fallendream:overlimit/aurora_dream
+advancement revoke @a only fallendream:overlimit/blind_candle
+advancement revoke @a only fallendream:overlimit/blood_loss
+advancement revoke @a only fallendream:overlimit/contract_rift
+advancement revoke @a only fallendream:overlimit/crescent
+advancement revoke @a only fallendream:overlimit/empathy
+advancement revoke @a only fallendream:overlimit/empty_seat

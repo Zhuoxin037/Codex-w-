@@ -8,9 +8,11 @@
 # 【数值】普攻 魔力 100 / 伤害 最大魔力值 ×0.01; 主动 魔力 350 / 冷却 80 秒。
 # 【演奏判定】每 2 秒进一拍共 8 拍, 误差以"进拍时刻"为基准(用户 11-18 定):
 #   前后 0.2 秒=精准, 0.5 秒=良好, 超过=失败。连续 3 精准起倍率 +10%/半径 +1 格;
-#   成功精准 >=6 则下一次最大魔力值技能倍率 +20%。(技能函数后续批次接)
+#   成功精准 >=6 则下一次最大魔力值技能倍率 +20%。
 # 【来源】用户 2026-11-18 定稿(删重名版), 文案逐字照抄, 仅按 fallendream-lore 排版。
-# 【只做 give】技能 / 进度 / 外观后续批次再接, skill 指向待建函数。
+# 【已接】2026-11-27 补上本体: cast(分派) / attack(普攻) / play(演奏判定) /
+#   ball_hit + ball_dream(命中的 1 格溅射与「白昼梦」) / skill(主动) / tick + finish(8 拍)。
+#   进度 advancement/equipment/staff/symphony.json, 兜底见 lib/rearm。
 # ★ item_name 主题色 light_purple = 暂定, 待用户点头(与稀有度无关)。
 # ★ 本件不挂 item_model(外观未做)。法杖统一 max_stack_size=1。
 #   有模型后再补 items/symphony.json + models/ + 贴图, 并配 custom_model_data。

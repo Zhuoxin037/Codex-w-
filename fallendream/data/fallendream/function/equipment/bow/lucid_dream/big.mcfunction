@@ -55,6 +55,10 @@ $execute as $(shooter) run scoreboard players set @s zx.ld_dream 0
 #     由 hit_extra_dream 同步刷新, 两者一起结束。
 data modify storage manacore:in arg set value {uuid:"",id:"fallendream:lucid_dream",type:"lucid_dream",duration_seconds:0.0}
 data modify storage manacore:in arg.uuid set from storage zx:work ld.uuid
+# 用户 2026-12-02 定稿: 持续时间由 X 改为 X+1 秒。
+# ★ 生物身上的 zx.ld_x 仍需保留原始 X(白昼梦续期 X 秒用它), 先另存一份。
+scoreboard players operation #ld_x0 zx.meta = #ld_x zx.meta
+scoreboard players add #ld_x zx.meta 1
 execute store result storage manacore:in arg.duration_seconds double 1 run scoreboard players get #ld_x zx.meta
 function manacore:api/formation/create
 
@@ -66,7 +70,7 @@ scoreboard players operation #ld_dur zx.meta = #ld_x zx.meta
 scoreboard players set #20 zx.meta 20
 scoreboard players operation #ld_dur zx.meta *= #20 zx.meta
 $execute as $(target) run scoreboard players operation @s zx.ld_end += #ld_dur zx.meta
-$execute as $(target) run scoreboard players operation @s zx.ld_x = #ld_x zx.meta
+$execute as $(target) run scoreboard players operation @s zx.ld_x = #ld_x0 zx.meta
 data modify storage zx:work ldu set value {u0:0,u1:0,u2:0,u3:0}
 data modify storage zx:work ldu.u0 set from storage zx:work ld.snap.u0
 data modify storage zx:work ldu.u1 set from storage zx:work ld.snap.u1

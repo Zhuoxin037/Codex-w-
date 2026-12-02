@@ -73,10 +73,17 @@ execute at @s run particle minecraft:soul ~ ~1 ~ 1.2 0.8 1.2 0.02 40 normal
 # ⑦ 先把第五世的按 **80%**(超限 100%)结算终世
 #   ★ 比例现在写进**目标身上**的 zx.fcv_pct(final 读它), 不再用全局假名 #fcv_pct ——
 #     见 final 头注释: 全局假名会被"同一刻别的调用"串味, 而且自然到期那条路读不到。
+#   ★ ⑦.0 先给"此刻已在第五世"的打快照 zx.fcv_five —— final 结算完会 clear 掉 fcv_st,
+#     之后再按 fcv_st=5 选就选空了（坑 123: 别在改了同一状态之后按它求值）。
+tag @e[tag=zx.fcv_five] remove zx.fcv_five
+tag @e[tag=zx.fcv_tar,scores={zx.fcv_st=5}] add zx.fcv_five
 scoreboard players set #fcv_pct zx.meta 80
 execute if score #fcv_ol zx.meta matches 1 run scoreboard players set #fcv_pct zx.meta 100
 execute as @e[tag=zx.fcv_tar,scores={zx.fcv_st=5}] run scoreboard players operation @s zx.fcv_pct = #fcv_pct zx.meta
 execute as @e[tag=zx.fcv_tar,scores={zx.fcv_st=5}] at @s run function fallendream:equipment/staff/five_curses/final
+# ⑦.5 结算完的那只附「噬心」(2026-11-27 补: 文案写了、旧代码没写)
+execute if entity @e[tag=zx.fcv_five] run function fallendream:tag/mark {target:"@e[tag=zx.fcv_five]",mark:"shixin"}
+tag @e[tag=zx.fcv_five] remove zx.fcv_five
 
 # ⑧ 其余 1..4 世: 推进一世(施法者 uuid 先搬进 storage, curse_step 要抄到目标身上)
 execute store result storage zx:work fcv.u0 int 1 run data get entity @s UUID[0]

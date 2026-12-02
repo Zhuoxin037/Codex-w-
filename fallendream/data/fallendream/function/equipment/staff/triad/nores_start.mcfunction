@@ -15,3 +15,5 @@
 tag @s add zx.tri_nores
 scoreboard players set @s zx.tri_nores 40
 effect clear @s minecraft:resistance
+# 2026-11-27 补: 强化重枪"每次攻击使目标的抗性提升失效 2 秒并使其附加「噬心」"
+function fallendream:tag/mark {target:"@s",mark:"shixin"}

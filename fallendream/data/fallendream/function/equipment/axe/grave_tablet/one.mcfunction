@@ -1,9 +1,10 @@
 # ============================================================
 # fallendream:equipment/axe/grave_tablet/one —— 裂口单目标结算（@s = 目标）
 # ------------------------------------------------------------
-# 护甲 ≥15 ⇒ 用 ×4×1.8 档，否则 ×4 档；两档都以 fallendream:true_damage 投递。
+# 护甲 ≥15 ⇒ 用 ×5×2.0 档（"提高 100%"），否则 ×5 档；两档都以 fallendream:true_damage 投递。
 # ★ 读的是目标自己的属性（本函数由 `as @e[...] at @s` 进来，@s = 目标）。
-# ★ 护甲读不到（不是活体 / 命令失败）时按 0 处理 ⇒ 走 ×4 档，不会白给 +80%。
+# ★ 护甲读不到（不是活体 / 命令失败）时按 0 处理 ⇒ 走 ×5 档，不会白给 +100%。
+# ★ 2026-12-02：删掉"护甲 ≥15 附噬心"（新文案无此条）。
 # ============================================================
 scoreboard players set #gt_arm zx.meta 0
 execute store result score #gt_arm zx.meta run attribute @s minecraft:armor get
@@ -11,12 +12,12 @@ execute store result score #gt_arm zx.meta run attribute @s minecraft:armor get
 scoreboard players add #gt_n zx.meta 1
 
 data modify storage zx:work a set value {target:"@s",type:"fallendream:true_damage"}
-execute if score #gt_arm zx.meta matches 15.. run data modify storage zx:work a.num set from storage zx:work gt.d18
+execute if score #gt_arm zx.meta matches 15.. run data modify storage zx:work a.num set from storage zx:work gt.d10
 execute if score #gt_arm zx.meta matches 15.. run data modify storage zx:work a.s2_b_num set value {n:0,d:1}
-execute if score #gt_arm zx.meta matches 15.. run data modify storage zx:work a.s2_b_num set from storage zx:work gt.s2_b_d18
-execute if score #gt_arm zx.meta matches ..14 run data modify storage zx:work a.num set from storage zx:work gt.d4
+execute if score #gt_arm zx.meta matches 15.. run data modify storage zx:work a.s2_b_num set from storage zx:work gt.s2_b_d10
+execute if score #gt_arm zx.meta matches ..14 run data modify storage zx:work a.num set from storage zx:work gt.d5
 execute if score #gt_arm zx.meta matches ..14 run data modify storage zx:work a.s2_b_num set value {n:0,d:1}
-execute if score #gt_arm zx.meta matches ..14 run data modify storage zx:work a.s2_b_num set from storage zx:work gt.s2_b_d4
+execute if score #gt_arm zx.meta matches ..14 run data modify storage zx:work a.s2_b_num set from storage zx:work gt.s2_b_d5
 function fallendream:lib/num/plain
 data modify storage zx:work a.u0 set from storage zx:work gt.u0
 data modify storage zx:work a.u1 set from storage zx:work gt.u1

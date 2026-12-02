@@ -16,6 +16,8 @@
 advancement revoke @s only fallendream:equipment/bow/lucid_dream
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
+# 用户 2026-12-02 定稿: 潜行射击不触发本武器技能效果(连魔力也不扣)。
+execute if predicate fallendream:is_sneaking run return fail
 scoreboard players add @s zx.ld_dream 0
 
 # ① 扣魔力(固定 180)
@@ -26,7 +28,7 @@ function fallendream:lib/mana/pay
 # ② 魔力不足 -> 这一发不生效
 execute if data storage manacore:out r{success:0b} run data modify storage zx:work ld.uuid set from storage zx:data self.uuid
 execute if data storage manacore:out r{success:0b} run function fallendream:equipment/bow/lucid_dream/clear with storage zx:work ld
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭没有清醒梦效果","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ③ 写归属(命中时要用)

@@ -2,6 +2,15 @@ tag @s add zx.bb_own
 # 先携带至中心附近，保留来自哪一侧，再做落点爆发与向外击退。
 $execute store success score #s2_moved zx.meta run execute as @e[tag=zx.bb_path_$(uuid),distance=..64] at @s facing entity @a[tag=zx.bb_own,limit=1] feet rotated ~ 0 positioned as @a[tag=zx.bb_own,limit=1] positioned ^ ^ ^-0.1 run tp @s ~ ~ ~
 execute if score #s2_moved zx.meta matches 1 at @s run function fallendream:equipment/armor/empty_cicada/moved
+
+# ★ 落点「渊海」(2026-11-27 补) ★
+#   文案:"落点冲击…同时使其中被本次突进带动、离落点最近的一个附加「渊海」"(基础)
+#        "…使其中被本次突进带动的生物附加「渊海」"(超限: 全部)
+#   ★ "被本次突进带动" = zx.bb_path_<uuid> 这一批(step 里给路径穿过的生物打的标)。
+#   ★ 必须排在 land_dmg **之前** —— 那一下可能当场打死, 死了就挂不上标签了。
+$execute if data storage zx:work bb{ol:0} at @s run function fallendream:tag/mark {target:"@e[tag=zx.bb_path_$(uuid),distance=..8,sort=nearest,limit=1]",mark:"yuanhai"}
+$execute if data storage zx:work bb{ol:1} at @s run function fallendream:tag/mark {target:"@e[tag=zx.bb_path_$(uuid),distance=..8]",mark:"yuanhai"}
+
 execute at @s run function fallendream:equipment/staff/burst_bank/land_dmg with storage zx:work bb
 effect give @s minecraft:speed 2 1 true
 

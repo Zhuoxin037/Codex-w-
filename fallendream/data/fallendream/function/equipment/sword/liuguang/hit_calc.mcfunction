@@ -15,5 +15,9 @@ data modify storage zx:work a.target set value "@s"
 data modify storage zx:work a.type set value "minecraft:player_attack"
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type
 function fallendream:internal/attack/submit_extra
+
+# 文案(2026-11-27): 伤害并使其附加「流火」
+function fallendream:tag/mark {target:"@s",mark:"liuhuo"}
+
 execute at @s run particle minecraft:enchanted_hit ~ ~1 ~ 0.4 0.4 0.4 0.15 30 normal
 execute at @s run playsound minecraft:entity.player.attack.crit player @a ~ ~ ~ 0.8 1.2

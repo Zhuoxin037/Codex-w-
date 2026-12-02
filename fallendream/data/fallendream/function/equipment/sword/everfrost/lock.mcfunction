@@ -17,6 +17,14 @@ $tag @e[tag=zx.ef_$(uuid)] remove zx.ef_$(uuid)
 $execute if data storage zx:work a{ol:0b} run tag @e[type=!#fallendream:no_damage,distance=0.1..5,sort=nearest,limit=8] add zx.ef_$(uuid)
 $execute if data storage zx:work a{ol:1b} run tag @e[type=!#fallendream:no_damage,distance=0.1..5] add zx.ef_$(uuid)
 
+# ★ 先附「渊海」, 再冻 (2026-11-27 补) ★
+#   文案(基础):"先使其中离自身最近的一个附加「渊海」，再冰冻选中的生物 3 秒。"
+#   文案(超限):"先使其中离自身最近的五个附加「渊海」，再冰冻选中的生物 3 秒。"
+#   ★ 顺序照文案: 先挂标签再冻结。冻住不影响 tag/mark(它只读 Health)。
+#   ★ 只用刚打上的 zx.ef_<uuid> 这一批 —— "其中"= 本次选中的那些。
+$execute if data storage zx:work a{ol:0b} at @s run function fallendream:tag/mark {target:"@e[tag=zx.ef_$(uuid),distance=0..,sort=nearest,limit=1]",mark:"yuanhai"}
+$execute if data storage zx:work a{ol:1b} at @s run function fallendream:tag/mark {target:"@e[tag=zx.ef_$(uuid),distance=0..,sort=nearest,limit=5]",mark:"yuanhai"}
+
 # 冻结这批 3 秒(60 tick)
 data modify storage zx:work fz set value {target:"",ticks:60}
 $data modify storage zx:work fz.target set value "@e[type=!#fallendream:no_damage,tag=zx.ef_$(uuid),distance=0..]"

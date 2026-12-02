@@ -40,9 +40,18 @@ data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:stop_n
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 
-# ⑤ 圈定目标并计数
+# ⑤ 圈定目标: **先选带「白昼梦」的**, 再用最近的补足到至多 5 个, 最后数总数
+#   文案:"从自身 5 格内选中最多 5 个生物，优先选有「白昼梦」的生物，再按距离选取。"
+#   ★ 两轮之间靠 zx.sn_hit 去重: 第二轮的 tag=!zx.sn_hit 保证补进来的不重复。
+#   ★ 补几个是运行期算的(5 - 已有), 只能走宏(pick) —— limit 不接受计分项。
 tag @e[tag=zx.sn_hit] remove zx.sn_hit
-execute at @s run tag @e[type=!#fallendream:no_damage,distance=..5,sort=nearest,limit=5] add zx.sn_hit
+execute at @s run tag @e[type=!#fallendream:no_damage,tag=zx.status.dream,distance=..5,sort=nearest,limit=5] add zx.sn_hit
+scoreboard players set #sn_n zx.meta 0
+execute store result score #sn_n zx.meta if entity @e[tag=zx.sn_hit]
+scoreboard players set #sn_k zx.meta 5
+scoreboard players operation #sn_k zx.meta -= #sn_n zx.meta
+execute store result storage zx:work sn.k int 1 run scoreboard players get #sn_k zx.meta
+execute if score #sn_k zx.meta matches 1.. at @s run function fallendream:equipment/staff/stop_needle/pick with storage zx:work sn
 scoreboard players set #sn_n zx.meta 0
 execute store result score #sn_n zx.meta if entity @e[tag=zx.sn_hit]
 

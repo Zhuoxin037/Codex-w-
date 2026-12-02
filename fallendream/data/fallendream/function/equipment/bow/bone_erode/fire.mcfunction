@@ -32,6 +32,12 @@ execute store result score #be_ol zx.meta run data get storage zx:work be.snap.o
 tag @e[tag=zx.be_aoe] remove zx.be_aoe
 $execute at $(target) positioned ~-2.5 ~-2.5 ~-2.5 run tag @e[type=!#fallendream:no_damage,dx=5.0,dy=5.0,dz=5.0] add zx.be_aoe
 
+# ②.2 「受击前」快照: 谁在挨这一下之前就带着「噬心」
+#   ★ 必须排在 ③ 打伤害**之前** —— submit_extra 打出去之后噬心可能已被别的机制吞掉,
+#     而且 ⑤ 收尾还会清标签。后面 ④ 追击、⑤ 清除、⑤.5 附加全按这份快照判。
+tag @e[tag=zx.be_had] remove zx.be_had
+tag @e[tag=zx.be_aoe,tag=zx.status.shixin] add zx.be_had
+
 # ③ 打伤害(带射手归属)
 data modify storage zx:work a set value {target:"@e[tag=zx.be_aoe]",damage:0.0,type:"minecraft:player_attack",u0:0,u1:0,u2:0,u3:0}
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type
@@ -53,13 +59,22 @@ $execute at $(target) run playsound minecraft:entity.skeleton.hurt player @a ~ ~
 #   【为什么先打后清】文案顺序就是"额外受到一次…之后清除"; 而且「噬心」本身对**真实
 #     伤害**有 +15%(见 internal/damage/one), 先打才吃得到这一层。
 #   【逐只 as】每只带噬心的自己吃一次; 数值统一 = #be_dmg ×80%, 与"被射中的是哪只"无关。
-execute if score #be_ol zx.meta matches 1 as @e[tag=zx.be_aoe,tag=zx.status.shixin] at @s run function fallendream:equipment/bow/bone_erode/ol_shixin
+execute if score #be_ol zx.meta matches 1 as @e[tag=zx.be_aoe,tag=zx.be_had] at @s run function fallendream:equipment/bow/bone_erode/ol_shixin
 
 # ⑤ ★ 超限: 之后清除这些「噬心」(统一入口 lib/mark_consume) ★
+#   清除范围 = ②.2 快照里"受击前带噬心"的那些(与 ④ 追击同一批)。
 execute if score #be_ol zx.meta matches 1 run function fallendream:equipment/bow/bone_erode/ol_consume
 
-# ⑥ 收尾: 清干净四个交汇标签
+# ⑤.5 附加「噬心」
+#   基础版: 被射中生物 2 格内的**全部**受击者都附上。
+#   超限版: 只给**箭矢直接命中的那只**, 且它受击前没带噬心才附(带了的那只在 ⑤ 已被清掉,
+#           文案只写了"清除", 没写"再附回来")。
+execute if score #be_ol zx.meta matches 0 if entity @e[tag=zx.be_aoe] at @s run function fallendream:tag/mark {target:"@e[tag=zx.be_aoe]",mark:"shixin"}
+execute if score #be_ol zx.meta matches 1 unless entity @e[tag=zx.be_v,tag=zx.be_had,limit=1] if entity @e[tag=zx.be_v,limit=1] at @e[tag=zx.be_v,limit=1] run function fallendream:tag/mark {target:"@e[tag=zx.be_v,limit=1]",mark:"shixin"}
+
+# ⑥ 收尾: 清干净五个交汇标签
 tag @e[tag=zx.be_aoe] remove zx.be_aoe
+tag @e[tag=zx.be_had] remove zx.be_had
 tag @e[tag=zx.be_v] remove zx.be_v
 tag @e[tag=zx.be_pl] remove zx.be_pl
 tag @e[tag=zx.be_arr] remove zx.be_arr

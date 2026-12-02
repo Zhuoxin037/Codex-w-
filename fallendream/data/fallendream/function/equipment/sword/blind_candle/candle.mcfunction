@@ -15,6 +15,9 @@
 # ① 自己有「烛火」吗(zx.bcd_cd = 到期刻; 过期自然不等于 > #now)
 execute unless score @s zx.bcd_cd > #now manacore.meta run return 0
 
+# 超限分档(2026-12-02): 烛火额外附「流火」/ 无别人时再附「夜火」
+function fallendream:equipment/sword/blind_candle/is_ol
+
 # ② 目标 3 格内随机一个**其他**生物(排除目标自己)
 tag @e[tag=zx.bcd_pick2,distance=0..] remove zx.bcd_pick2
 execute at @e[tag=zx.bcd_v,distance=0..,limit=1] run tag @e[type=!#fallendream:no_damage,distance=0.01..3,tag=!zx.bcd_v,sort=random,limit=1] add zx.bcd_pick2
@@ -56,6 +59,10 @@ data modify storage zx:in arg.damage set from storage zx:work bcdc.dmg
 data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
 data modify storage zx:in arg.s2_b_damage set from storage zx:work bcdc.s2_b_dmg
 execute at @s run function fallendream:internal/attack/api_extra
+
+# ⑥.5 超限: 挨了这一下的附「流火」; 若周围没有别人(打的是目标本人), 再补「夜火」
+execute if score #bcd_ol zx.meta matches 1 run function fallendream:tag/mark {target:"@e[tag=zx.bcd_hit2,distance=0..]",mark:"liuhuo"}
+execute if score #bcd_ol zx.meta matches 1 unless entity @e[tag=zx.bcd_pick2,distance=0..,limit=1] run function fallendream:tag/mark {target:"@e[tag=zx.bcd_hit2,distance=0..]",mark:"yehuo"}
 
 # ⑦ 表现: 烛火跳了一下
 execute at @e[tag=zx.bcd_hit2,distance=0..,limit=1] run particle minecraft:flame ~ ~0.8 ~ 0.3 0.4 0.3 0.02 10 normal

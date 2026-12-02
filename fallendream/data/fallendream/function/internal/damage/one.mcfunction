@@ -226,6 +226,7 @@ execute if entity @s[tag=zx.j_eroded] unless data storage zx:work a{fixed:1b} ru
 data modify storage zx:work hit_success_stack[-1].s2_source set from storage zx:work ob
 function fallendream:equipment/armor/rebirth_veil/open
 function fallendream:internal/damage/deal with storage zx:work a
+execute if data storage zx:work hit_success_stack[-1].result{ok:1b} if data storage zx:work ob{b22_outcry:1b} run function fallendream:batch22/outcry/hit
 # 玩家侧护帧: 这一段真打出去了才开始计时(10 刻 = 原版 0.5 秒口径, 与 aj 同长)。
 #   ★ 只给 src:"enemy" 计时 —— 自伤不参与, 否则"每 2 秒自伤"的 build 会把窗口永久续上。
 #   ★ 用 hit_success_stack 判"打出去了", 与下面所有 after 钩子同一个判据。

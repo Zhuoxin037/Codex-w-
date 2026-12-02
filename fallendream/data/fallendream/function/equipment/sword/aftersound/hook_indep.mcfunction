@@ -14,8 +14,9 @@
 execute unless entity @s[type=minecraft:player] run return 0
 execute unless score @s zx.as_n matches 1.. run return 0
 
-# 倍率 = 100 + 5 × n（千分比）
+# 倍率 = 100 + 5 × n（千分比）; 超限 +8 × n
 scoreboard players set #as_five zx.meta 5
+execute if score @s zx.as_ol matches 1 run scoreboard players set #as_five zx.meta 8
 scoreboard players operation #as_add zx.meta = @s zx.as_n
 scoreboard players operation #as_add zx.meta *= #as_five zx.meta
 scoreboard players set #as_pct zx.meta 100

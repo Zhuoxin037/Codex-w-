@@ -51,3 +51,4 @@ scoreboard players operation @s zx.td_lt = #now manacore.meta
 # 两态分流
 execute if score @s zx.td_on matches 1 run function fallendream:equipment/sword/tinder/burn
 execute unless score @s zx.td_on matches 1 run function fallendream:equipment/sword/tinder/dark
+

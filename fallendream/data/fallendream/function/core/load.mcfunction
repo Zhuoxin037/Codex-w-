@@ -2,6 +2,9 @@ execute unless data storage zx:config obj_fx_link run scoreboard objectives add 
 data modify storage zx:config obj_fx_link set value 1b
 execute unless data storage zx:config obj_fx_life run scoreboard objectives add zx.fx_life dummy
 data modify storage zx:config obj_fx_life set value 1b
+# 连接（link_thread）: 每只生物过线的 2 秒冷却, 存绝对到期刻(不是剩余刻), 无需每刻递减。
+execute unless data storage zx:config obj_b22_cd run scoreboard objectives add zx.b22_cd dummy
+execute unless data storage zx:config obj_b22_cd run data modify storage zx:config obj_b22_cd set value 1b
 # ============================================================
 # fallendream:core/load —— 加载 / 重载时执行
 # ------------------------------------------------------------
@@ -30,6 +33,27 @@ scoreboard players set #tps zx.meta 20
 scoreboard players set #two zx.meta 2
 scoreboard players set #ten zx.meta 10
 
+# 交响(2026-11-27): 8 拍的节拍器常量。
+#   #sym_beat = 一拍多少刻(2 秒 = 40 刻)   #sym_len = 技能总长(8 拍 = 320 刻)
+#   ★ 用假玩家常量而不是写成字面量: play / tick 里同一个数要在 %= 与 /= 里各用一次,
+#     写死两处早晚改漏一处(表现是"报拍号正常但判定永远失败", 静默)。
+scoreboard players set #sym_beat zx.meta 40
+scoreboard players set #sym_len zx.meta 320
+
+# 交响的五个计分项(口径见 equipment/staff/symphony/play 头部):
+#   zx.sym_on = 1 演奏中 / zx.sym_t0 = 起手刻(#now) / zx.sym_pb = 上一次认的拍号
+#   zx.sym_pc = 连续精准的次数 / zx.sym_pt = 本次精准的总次数(≥6 换下一次 mm 技能 +20%)
+execute unless data storage zx:config obj_sym_on run scoreboard objectives add zx.sym_on dummy
+execute unless data storage zx:config obj_sym_on run data modify storage zx:config obj_sym_on set value 1b
+execute unless data storage zx:config obj_sym_t0 run scoreboard objectives add zx.sym_t0 dummy
+execute unless data storage zx:config obj_sym_t0 run data modify storage zx:config obj_sym_t0 set value 1b
+execute unless data storage zx:config obj_sym_pb run scoreboard objectives add zx.sym_pb dummy
+execute unless data storage zx:config obj_sym_pb run data modify storage zx:config obj_sym_pb set value 1b
+execute unless data storage zx:config obj_sym_pc run scoreboard objectives add zx.sym_pc dummy
+execute unless data storage zx:config obj_sym_pc run data modify storage zx:config obj_sym_pc set value 1b
+execute unless data storage zx:config obj_sym_pt run scoreboard objectives add zx.sym_pt dummy
+execute unless data storage zx:config obj_sym_pt run data modify storage zx:config obj_sym_pt set value 1b
+
 # 横刀突进用的计分项: 每个玩家自己的"还剩几步"
 #   用计分项而不是 storage —— 它天然"每人一份", 不用按 UUID 拼路径,
 #   于是突进那一整套完全不需要宏函数, 少一层就少一类坑。
@@ -50,6 +74,9 @@ execute unless data storage zx:config obj_vd_lt run data modify storage zx:confi
 #   zx.vd_ft = 「领域」marker 的剩余秒数(3 -> 0 后 kill, 由 lib/second 每秒 -1)
 execute unless data storage zx:config obj_vd_ft run scoreboard objectives add zx.vd_ft dummy
 execute unless data storage zx:config obj_vd_ft run data modify storage zx:config obj_vd_ft set value 1b
+#   zx.vd_ne = 神裁领域内目标同时带的虚弱/缓慢/发光数(封顶 2, 决定额外伤害次数)
+execute unless data storage zx:config obj_vd_ne run scoreboard objectives add zx.vd_ne dummy
+execute unless data storage zx:config obj_vd_ne run data modify storage zx:config obj_vd_ne set value 1b
 
 # 火种(2026-10-07 批1):
 #   zx.td_on  = 「火种」状态(1=燃烧 / 0=熄灭)
@@ -654,6 +681,20 @@ execute unless data storage zx:config obj_se_mana run scoreboard objectives add 
 execute unless data storage zx:config obj_se_mana run data modify storage zx:config obj_se_mana set value 1b
 execute unless data storage zx:config obj_se_regen run scoreboard objectives add zx.se_regen dummy
 execute unless data storage zx:config obj_se_regen run data modify storage zx:config obj_se_regen set value 1b
+# ---- 2026-12-02 三件新装备（拾星/侧锋/让拍）----
+# 拾星: 临时魔力上限账本 + 到期刻(绝对 tick)
+execute unless data storage zx:config obj_star_m run scoreboard objectives add zx.star_m dummy
+execute unless data storage zx:config obj_star_m run data modify storage zx:config obj_star_m set value 1b
+execute unless data storage zx:config obj_star_e run scoreboard objectives add zx.star_e dummy
+execute unless data storage zx:config obj_star_e run data modify storage zx:config obj_star_e set value 1b
+# 侧锋: 魔力上限账本 + 背刺记录到期刻
+execute unless data storage zx:config obj_sde_m run scoreboard objectives add zx.sde_m dummy
+execute unless data storage zx:config obj_sde_m run data modify storage zx:config obj_sde_m set value 1b
+execute unless data storage zx:config obj_sde_e run scoreboard objectives add zx.sde_e dummy
+execute unless data storage zx:config obj_sde_e run data modify storage zx:config obj_sde_e set value 1b
+# 让拍: 魔力上限账本
+execute unless data storage zx:config obj_bon_m run scoreboard objectives add zx.bon_m dummy
+execute unless data storage zx:config obj_bon_m run data modify storage zx:config obj_bon_m set value 1b
 
 # 黄昏黎明之交界: dd_mana 已加上限 / dd_set 套装已加上限 / dd_temp 临时上限剩余秒 /
 #   dd_t1 击杀基础(+200) / dd_t2 击杀带标签额外(+100×X, X 见 dd_n) /
@@ -1249,9 +1290,13 @@ execute unless data storage zx:config obj_regen_extra run scoreboard objectives 
 execute unless data storage zx:config obj_regen_extra run data modify storage zx:config obj_regen_extra set value 1b
 execute unless data storage zx:config obj_regen_last run scoreboard objectives add zx.regen_last dummy
 execute unless data storage zx:config obj_regen_last run data modify storage zx:config obj_regen_last set value 1b
-# 异彩: 魔力上限账本
+# 异彩: 魔力上限账本 / 累计受伤次数 / 全效果爆发闸门(绝对到期刻)
 execute unless data storage zx:config obj_ir_mana run scoreboard objectives add zx.ir_mana dummy
 execute unless data storage zx:config obj_ir_mana run data modify storage zx:config obj_ir_mana set value 1b
+execute unless data storage zx:config obj_ir_n run scoreboard objectives add zx.ir_n dummy
+execute unless data storage zx:config obj_ir_n run data modify storage zx:config obj_ir_n set value 1b
+execute unless data storage zx:config obj_ir_gate run scoreboard objectives add zx.ir_gate dummy
+execute unless data storage zx:config obj_ir_gate run data modify storage zx:config obj_ir_gate set value 1b
 # 幻昼: 魔力上限账本 / 套装攻击力账本(已挂多少) / 两条限时窗口各剩几秒
 execute unless data storage zx:config obj_mr_mana run scoreboard objectives add zx.mr_mana dummy
 execute unless data storage zx:config obj_mr_mana run data modify storage zx:config obj_mr_mana set value 1b
@@ -1263,6 +1308,13 @@ execute unless data storage zx:config obj_mr_atk1 run data modify storage zx:con
 # 幻昼「白昼」: 层数 zx.mr_atk2 (0..10; 攻击附有白昼梦的生物 +1 层, 每层基础攻击力 +2, 8 秒逐层到期)
 execute unless data storage zx:config obj_mr_atk2 run scoreboard objectives add zx.mr_atk2 dummy
 execute unless data storage zx:config obj_mr_atk2 run data modify storage zx:config obj_mr_atk2 set value 1b
+# 幻昼 2026-12-02: 白昼梦时停后「基础攻击力 +2%，8 秒」的账本(×1000 定点) / 到期刻 / 基准
+execute unless data storage zx:config obj_mr_pct run scoreboard objectives add zx.mr_pct dummy
+execute unless data storage zx:config obj_mr_pct run data modify storage zx:config obj_mr_pct set value 1b
+execute unless data storage zx:config obj_mr_pend run scoreboard objectives add zx.mr_pend dummy
+execute unless data storage zx:config obj_mr_pend run data modify storage zx:config obj_mr_pend set value 1b
+execute unless data storage zx:config obj_mr_b0 run scoreboard objectives add zx.mr_b0 dummy
+execute unless data storage zx:config obj_mr_b0 run data modify storage zx:config obj_mr_b0 set value 1b
 # 幻昼套装"每层独立到期"的环形记账格(见 equipment/armor/mirage/expire):
 #   +1 环 6 格(每层活 5 秒, 不设上限)  +2 环 9 格(每层活 8 秒, 上限 10 层)
 execute unless data storage zx:config obj_mr_a0 run scoreboard objectives add zx.mr_a0 dummy
@@ -1318,6 +1370,10 @@ execute unless data storage zx:config obj_rm_t run data modify storage zx:config
 # 陨星(meteor): mt_on = 陨星状态还剩几秒(玩家身上)
 execute unless data storage zx:config obj_mt_on run scoreboard objectives add zx.mt_on dummy
 execute unless data storage zx:config obj_mt_on run data modify storage zx:config obj_mt_on set value 1b
+#   ★ mt_nf = 本次熔星形态的「流火转夜火」是否已用掉(0/1; cast 清零, turn_night 置 1)。
+#     文案"每次技能仅限 1 次"就靠它 —— 不清零会在连续两次技能之间串用。
+execute unless data storage zx:config obj_mt_nf run scoreboard objectives add zx.mt_nf dummy
+execute unless data storage zx:config obj_mt_nf run data modify storage zx:config obj_mt_nf set value 1b
 #   ★ 批 D 新增: mt_rk = 落下来的那颗「陨石」还剩几刻落地(0..4) —— 记在陨石实体自己身上
 #     (2026-10-08)。见 meteor/rock + rock_tick + core/tick。
 #     ⚠️ 名字别叫 zx.mr_t —— 那个是漫步冥河的计分项, 占用中。
@@ -1480,6 +1536,18 @@ execute unless data storage zx:config obj_pl_d run data modify storage zx:config
 #   视觉上完全连续, 而递归开销直接减半(超限三道光的递归是最贵的一段)。
 execute unless data storage zx:config obj_pl_f run scoreboard objectives add zx.pl_f dummy
 execute unless data storage zx:config obj_pl_f run data modify storage zx:config obj_pl_f set value 1b
+# 偏振光·「流火」(2026-11-27)：连续照射同一生物 1 秒后, 下一次命中附「流火」。
+#   zx.pl_dw = 连续锁定同一目标的次数(换目标清零; 原版 1 秒 1 拍, 超限 0.5 秒 1 拍)
+#   zx.pl_pu0 / zx.pl_pu3 = 上一拍锁到的那只的 UUID[0] / UUID[3](指纹)
+#   zx.pl_arm = "下一拍该挂流火了"的闸; 挂完清零
+execute unless data storage zx:config obj_pl_dw run scoreboard objectives add zx.pl_dw dummy
+execute unless data storage zx:config obj_pl_dw run data modify storage zx:config obj_pl_dw set value 1b
+execute unless data storage zx:config obj_pl_pu0 run scoreboard objectives add zx.pl_pu0 dummy
+execute unless data storage zx:config obj_pl_pu0 run data modify storage zx:config obj_pl_pu0 set value 1b
+execute unless data storage zx:config obj_pl_pu3 run scoreboard objectives add zx.pl_pu3 dummy
+execute unless data storage zx:config obj_pl_pu3 run data modify storage zx:config obj_pl_pu3 set value 1b
+execute unless data storage zx:config obj_pl_arm run scoreboard objectives add zx.pl_arm dummy
+execute unless data storage zx:config obj_pl_arm run data modify storage zx:config obj_pl_arm set value 1b
 # ★ 同一批卡顿修复(2026-10-20): 另外两处"每刻给生物写实体 tag"的临时戳。
 #   · zx.se_path = 幽匿残响(超限箭矢飞行期间)以箭为中心框内全部生物的本刻标记,
 #                 tick_live 每刻"清全部→框内重打", 于是每刻写 N 个生物的 NBT。
@@ -3210,6 +3278,10 @@ scoreboard players set #dt_count zx.meta 0
 execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=zx.damage_text,distance=0..]
 execute in minecraft:the_nether run kill @e[type=minecraft:text_display,tag=zx.damage_text,distance=0..]
 execute in minecraft:the_end run kill @e[type=minecraft:text_display,tag=zx.damage_text,distance=0..]
+# 沉溺忘川「残念」屏罩: 重载后旧的先全收掉, 还挂着 zx.lethe 的玩家由 core/tick 现补
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=zx.lt_vig,distance=0..]
+execute in minecraft:the_nether run kill @e[type=minecraft:text_display,tag=zx.lt_vig,distance=0..]
+execute in minecraft:the_end run kill @e[type=minecraft:text_display,tag=zx.lt_vig,distance=0..]
 scoreboard players reset @a zx.ld_t1
 scoreboard players reset @a zx.ld_t2
 scoreboard players reset @a zx.ld_t3
@@ -3379,6 +3451,15 @@ execute unless data storage zx:config obj_ff_home_age run data modify storage zx
 # 引声·超限(2026-11-22)：in_next = "1 秒后第二次全员唱"的绝对到期刻(core/tick 每刻扫)
 execute unless data storage zx:config obj_in_next run scoreboard objectives add zx.in_next dummy
 execute unless data storage zx:config obj_in_next run data modify storage zx:config obj_in_next set value 1b
+# 引声·原版(2026-11-27)：in_first = 本轮"最先被追随者打到"的名额是否已被 pulse 抢走
+execute unless data storage zx:config obj_in_first run scoreboard objectives add zx.in_first dummy
+execute unless data storage zx:config obj_in_first run data modify storage zx:config obj_in_first set value 1b
+# 萤光(2026-11-27)：ff_first = 本轮主动"第一枚命中的萤火"的名额
+execute unless data storage zx:config obj_ff_first run scoreboard objectives add zx.ff_first dummy
+execute unless data storage zx:config obj_ff_first run data modify storage zx:config obj_ff_first set value 1b
+# 碎骨(2026-11-27)：bb_c3 = 同一生物被碎刀连续命中的次数(3 次挂「噬心」)
+execute unless data storage zx:config obj_bb_c3 run scoreboard objectives add zx.bb_c3 dummy
+execute unless data storage zx:config obj_bb_c3 run data modify storage zx:config obj_bb_c3 set value 1b
 execute unless data storage zx:config obj_ex_until run scoreboard objectives add zx.ex_until dummy
 execute unless data storage zx:config obj_ex_until run data modify storage zx:config obj_ex_until set value 1b
 execute unless data storage zx:config obj_ex_walk run scoreboard objectives add zx.ex_walk dummy
@@ -3514,6 +3595,8 @@ execute unless data storage zx:config obj_j_cr_end run scoreboard objectives add
 execute unless data storage zx:config obj_j_cr_end run data modify storage zx:config obj_j_cr_end set value 1b
 execute unless data storage zx:config obj_j_il_end run scoreboard objectives add zx.j_il_end dummy
 execute unless data storage zx:config obj_j_il_end run data modify storage zx:config obj_j_il_end set value 1b
+execute unless data storage zx:config obj_j_em_acc run scoreboard objectives add zx.j_em_acc dummy
+execute unless data storage zx:config obj_j_em_acc run data modify storage zx:config obj_j_em_acc set value 1b
 execute unless data storage zx:config obj_j_em_end run scoreboard objectives add zx.j_em_end dummy
 execute unless data storage zx:config obj_j_em_end run data modify storage zx:config obj_j_em_end set value 1b
 execute unless data storage zx:config obj_j_bloom_end run scoreboard objectives add zx.j_bloom_end dummy
@@ -3670,6 +3753,10 @@ execute unless data storage zx:config obj_cr_due run scoreboard objectives add z
 execute unless data storage zx:config obj_cr_due run data modify storage zx:config obj_cr_due set value 1b
 execute unless data storage zx:config obj_cr_seen run scoreboard objectives add zx.cr_seen dummy
 execute unless data storage zx:config obj_cr_seen run data modify storage zx:config obj_cr_seen set value 1b
+#   zx.cr_dm = 攻击者身上记的"上次因守护兑现拿到白昼梦的那份契印到期刻"
+#     (2026-11-27: 用来判"首次对该目标完成守护兑现", 相等就是这份契印已经给过)
+execute unless data storage zx:config obj_cr_dm run scoreboard objectives add zx.cr_dm dummy
+execute unless data storage zx:config obj_cr_dm run data modify storage zx:config obj_cr_dm set value 1b
 execute unless data storage zx:config obj_cr_total run scoreboard objectives add zx.cr_total dummy
 execute unless data storage zx:config obj_cr_total run data modify storage zx:config obj_cr_total set value 1b
 execute unless data storage zx:config obj_cr_loss run scoreboard objectives add zx.cr_loss dummy
@@ -3733,6 +3820,7 @@ scoreboard objectives add zx.s2_cw_end dummy
 scoreboard objectives add zx.s2_natural dummy
 scoreboard objectives add zx.s2_abs dummy
 scoreboard objectives add zx.s2_abs_next dummy
+scoreboard objectives add zx.s2_abs_last dummy
 scoreboard objectives add zx.s2_rail dummy
 scoreboard objectives add zx.s2_rail_end dummy
 scoreboard objectives add zx.mt_ol dummy
@@ -3886,8 +3974,14 @@ scoreboard objectives add zx.as_n dummy
 # 清醒与幻觉：额外法球数 / 三个额外法球的到期刻 / 主动结算刻 / 待结算开关
 scoreboard objectives add zx.li_x dummy
 scoreboard objectives add zx.li_e1 dummy
+# 清醒与幻觉: 强化法球(主动结算产出)的「每球每秒额外回魔」计数
+scoreboard objectives add zx.li_px dummy
 scoreboard objectives add zx.li_e2 dummy
 scoreboard objectives add zx.li_e3 dummy
+# 用户 2026-12-02: 主动结算产出的"强化"额外法球到期刻(回魔 + 技能伤害由它判)
+scoreboard objectives add zx.li_f1 dummy
+scoreboard objectives add zx.li_f2 dummy
+scoreboard objectives add zx.li_f3 dummy
 scoreboard objectives add zx.li_pend dummy
 scoreboard objectives add zx.li_on dummy
 # 潮涌，潮枯：12 秒开关 / 结束刻 / 受伤玩家加成的到期刻与两份账本
@@ -3945,3 +4039,82 @@ scoreboard players set #-1 zx.meta -1
 scoreboard objectives add zx.ep_paid dummy
 
 scoreboard objectives add zx.ft_emitting dummy
+
+
+scoreboard objectives add zx.b22_band dummy
+scoreboard objectives add zx.b22_cryend dummy
+scoreboard objectives add zx.b22_empty dummy
+scoreboard objectives add zx.b22_empty_cd dummy
+scoreboard objectives add zx.b22_fat dummy
+scoreboard objectives add zx.b22_fhp dummy
+scoreboard objectives add zx.b22_flip dummy
+scoreboard objectives add zx.b22_fmm dummy
+scoreboard objectives add zx.b22_frg dummy
+scoreboard objectives add zx.b22_full dummy
+scoreboard objectives add zx.b22_hits dummy
+scoreboard objectives add zx.b22_hurtend dummy
+scoreboard objectives add zx.b22_link dummy
+scoreboard objectives add zx.b22_loss dummy
+scoreboard objectives add zx.b22_loss1 dummy
+scoreboard objectives add zx.b22_loss2 dummy
+scoreboard objectives add zx.b22_loss3 dummy
+scoreboard objectives add zx.b22_low dummy
+scoreboard objectives add zx.b22_orb0 dummy
+scoreboard objectives add zx.b22_orb1 dummy
+scoreboard objectives add zx.b22_orb2 dummy
+scoreboard objectives add zx.b22_pre dummy
+scoreboard objectives add zx.b22_pulse dummy
+scoreboard objectives add zx.b22_recend dummy
+scoreboard objectives add zx.b22_record dummy
+scoreboard objectives add zx.b22_recordmm dummy
+scoreboard objectives add zx.b22_regtick dummy
+scoreboard objectives add zx.b22_sky dummy
+scoreboard objectives add zx.b22_slot dummy
+scoreboard objectives add zx.b22_stride dummy
+scoreboard objectives add zx.b22_stridecd dummy
+scoreboard objectives add zx.b22_sugar dummy
+
+scoreboard objectives add zx.b22_pending dummy
+
+scoreboard objectives add zx.b22_extra dummy
+
+scoreboard objectives add zx.b22_bodyhp dummy
+
+scoreboard objectives add zx.b22_bodycap dummy
+
+scoreboard objectives add zx.b22_skymm dummy
+
+scoreboard objectives add zx.b22_res_end dummy
+
+# ---- 超限·虚位(2026-12-02): 清阵窗 / 窗内加值 / 加值保留期(绝对刻) ----
+scoreboard objectives add zx.vd_win dummy
+scoreboard objectives add zx.vd_add dummy
+scoreboard objectives add zx.vd_hold dummy
+
+# ---- 超限·共感(2026-12-02): 280% = ×28/10 的分母/分子 ----
+scoreboard players set #j28 zx.meta 28
+scoreboard players set #j10 zx.meta 10
+
+# ---- 超限八剑(2026-12-02): 余响/缺月/极光与幻梦/共感 -new-
+scoreboard objectives add zx.as_ol dummy
+scoreboard objectives add zx.as_rec dummy
+scoreboard objectives add zx.as_f2 dummy
+scoreboard objectives add zx.as_mm dummy
+scoreboard objectives add zx.as_mm_e dummy
+scoreboard objectives add zx.cr_ol dummy
+scoreboard objectives add zx.cr_st dummy
+scoreboard objectives add zx.cr_s1 dummy
+scoreboard objectives add zx.cr_s2 dummy
+scoreboard objectives add zx.cr_s3 dummy
+scoreboard objectives add zx.cr_s4 dummy
+scoreboard objectives add zx.cr_s5 dummy
+scoreboard objectives add zx.cr_s6 dummy
+scoreboard objectives add zx.cr_s7 dummy
+scoreboard objectives add zx.cr_s8 dummy
+scoreboard objectives add zx.cr_s9 dummy
+scoreboard objectives add zx.cr_s10 dummy
+scoreboard objectives add zx.ad_on dummy
+scoreboard objectives add zx.ad_n dummy
+scoreboard objectives add zx.ad_h dummy
+scoreboard objectives add zx.em_end dummy
+scoreboard objectives add zx.em_hit dummy

@@ -15,3 +15,11 @@ function manacore:api/damage/calc
 # ② 打出去
 data modify storage zx:in arg set value {target:"@e[tag=zx.pl_lock]",damage:0.0,read:"manacore"}
 function fallendream:internal/attack/api_skill
+
+# ③ 【文案(2026-11-27)】连续照射满 1 秒后的**下一次**命中 -> 使其附加「流火」
+#   ★ 每次施放对同一生物最多一次: 挂过的打 zx.pl_done, 施法时统一清掉。
+#   ★ 排在伤害之后: 文案是"命中使它附加", 这一下先造成伤害。
+execute if score @s zx.pl_arm matches 1 run data modify storage zx:work ic set value {target:"@e[tag=zx.pl_lock,tag=!zx.pl_done,distance=0..]",mark:"liuhuo"}
+execute if score @s zx.pl_arm matches 1 run function fallendream:tag/mark with storage zx:work ic
+execute if score @s zx.pl_arm matches 1 run tag @e[tag=zx.pl_lock,distance=0..] add zx.pl_done
+execute if score @s zx.pl_arm matches 1 run scoreboard players set @s zx.pl_arm 0

@@ -86,7 +86,7 @@ function fallendream:lib/mana/pay
 #     "这一发的数据"永远以最近一次射击为准。
 execute if data storage manacore:out r{success:0b} run data modify storage zx:work cc.uuid set from storage zx:data self.uuid
 execute if data storage manacore:out r{success:0b} run function fallendream:equipment/bow/cold_crow/clear with storage zx:work cc
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭没有冰凌效果","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run function fallendream:equipment/bow/cold_crow/model/on_failed
 execute if data storage manacore:out r{success:0b} run return fail
 

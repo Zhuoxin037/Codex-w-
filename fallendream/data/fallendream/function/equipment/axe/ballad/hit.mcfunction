@@ -11,6 +11,7 @@
 # ============================================================
 
 advancement revoke @s only fallendream:equipment/axe/ballad_hit
+
 # ---- 满蓄力闸(2026-10-10, 全包统一口径) ----
 #   平A 没**蓄满力**这一发就不触发本被动。判定与出参见 lib/atk_charge 头部
 #   (每刻只算一次 + 玩家级 `@s zx.atk_ok`)。
@@ -52,6 +53,11 @@ data modify storage zx:work bd.x set value 0
 execute store result storage zx:work bd.x int 1 run scoreboard players get #bd_x zx.meta
 execute at @s run function fallendream:equipment/axe/ballad/pick with storage zx:work bd
 
+# ①.5 「白昼梦」: 这批受击生物里离自身最近的一个
+#   ★ 必须排在 ② 结算伤害**之前** —— 真伤打出去后可能当场击杀, 死了就挂不上标签,
+#     "最近的一个"会悄悄换成次近的那只。基础版与超限版同一句文案, 共用这一处。
+execute at @s run function fallendream:tag/mark {target:"@e[tag=zx.bd_mark,distance=0..,sort=nearest,limit=1]",mark:"dream"}
+
 # ② 真伤 = 基础攻击力 ×(9-X), 下限 ×1
 scoreboard players set #bd_mul zx.meta 9
 scoreboard players operation #bd_mul zx.meta -= #bd_x zx.meta
@@ -68,6 +74,8 @@ data modify storage zx:work a.s2_b_num set from storage manacore:out r.s2_b_dama
 function fallendream:lib/num/plain
 data modify storage zx:work a.target set value "@e[tag=zx.bd_mark,distance=0..]"
 data modify storage zx:work a.type set value "fallendream:true_damage"
+#   ★ uncapped: 奏响与这一下平A同刻落在同一只身上, 不加会被无敌帧吃掉
+data modify storage zx:work a.uncapped set value 1b
 data modify storage zx:work a.u0 set from entity @s UUID[0]
 data modify storage zx:work a.u1 set from entity @s UUID[1]
 data modify storage zx:work a.u2 set from entity @s UUID[2]
@@ -93,5 +101,5 @@ function fallendream:equipment/axe/ballad/ol_tune
 function fallendream:equipment/axe/ballad/ol_spawn
 
 # ⑤ 表现
-execute at @s run particle minecraft:note ~ ~1 ~ 1.6 0.6 1.6 0.08 40 normal
+execute at @s rotated ~ 0 run function fallendream:equip/fx/ballad/cadence
 execute at @s run playsound minecraft:block.note_block.bell player @a ~ ~ ~ 1.0 1.0

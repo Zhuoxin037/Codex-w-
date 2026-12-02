@@ -8,5 +8,6 @@ execute store result storage zx:work a.u1 int 1 run scoreboard players get @s ma
 execute store result storage zx:work a.u2 int 1 run scoreboard players get @s manacore.u2
 execute store result storage zx:work a.u3 int 1 run scoreboard players get @s manacore.u3
 data modify storage zx:work a.num set from storage manacore:out r.damage
+execute if score @s zx.job matches 3 if items entity @s armor.head *[custom_data~{zx:["outcry"]}] run data modify storage zx:work a.b22_outcry set value 1b
 function fallendream:lib/num/plain
 function fallendream:internal/damage/with_from with storage zx:work a

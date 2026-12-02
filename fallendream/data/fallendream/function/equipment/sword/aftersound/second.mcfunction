@@ -15,3 +15,9 @@ execute unless score @s zx.as_on matches 1 run return 0
 
 execute if score @s zx.as_win matches 0 if score @s zx.as_t2 <= #now manacore.meta run function fallendream:equipment/sword/aftersound/second_form
 execute if score @s zx.as_win matches 1 if score @s zx.as_end <= #now manacore.meta run function fallendream:equipment/sword/aftersound/close
+
+# 超限: 窗口内每 2 秒补一个持续 1 秒的术阵(满位时 form1 自然失败)
+execute if score @s zx.as_win matches 1 if score @s zx.as_ol matches 1 if score @s zx.as_f2 <= #now manacore.meta run function fallendream:equipment/sword/aftersound/second_form1
+
+# 超限: 术阵期间的 +5% 最大魔力到点退还
+execute if score @s zx.as_mm matches 1.. if score @s zx.as_mm_e <= #now manacore.meta run function fallendream:equipment/sword/aftersound/mm_back

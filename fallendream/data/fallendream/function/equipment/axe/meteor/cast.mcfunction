@@ -56,6 +56,8 @@ function manacore:api/cooldown/start
 # ⑤ 进入熔星形态 10 秒 / 超限 12 秒
 scoreboard players set @s zx.mt_on 10
 execute if score @s zx.mt_keep matches 1 run scoreboard players set @s zx.mt_on 12
+# 本次形态的「流火转夜火」还没用过(文案: 每次技能仅限 1 次)
+scoreboard players set @s zx.mt_nf 0
 
 # ⑥ 攻速倍率(大幅度缩小攻击间隔)
 attribute @s minecraft:attack_speed modifier remove fallendream:meteor

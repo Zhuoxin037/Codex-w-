@@ -17,6 +17,7 @@ data modify storage manacore:in arg set value {uuid:"",id:"job_illusion",type:"f
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/formation/create
 scoreboard players set @s zx.j_il_t 240
+tag @s remove zx.il_ext
 
 scoreboard players set @s zx.j_il_book 0
 scoreboard players set @s zx.j_il_sor 0

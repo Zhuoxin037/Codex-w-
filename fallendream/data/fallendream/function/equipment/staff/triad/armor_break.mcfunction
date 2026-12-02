@@ -30,3 +30,7 @@ function fallendream:equipment/staff/triad/armor_apply with storage zx:work tri
 # ---- 韧性: 满 3 次才 -1(只加一次, 重复命中不会叠) ----
 execute if score @s zx.tri_hit matches 3 run attribute @s minecraft:armor_toughness modifier remove fallendream:tri_fire_tou
 execute if score @s zx.tri_hit matches 3 run attribute @s minecraft:armor_toughness modifier add fallendream:tri_fire_tou -1 add_value
+
+# ---- 削甲时使其附加「流火」(2026-11-27 补: 文案写了、旧代码没写) ----
+#   ★ "自身降低生物护甲时" —— 每次削甲都算, 不是只第一次。
+function fallendream:tag/mark {target:"@s",mark:"liuhuo"}

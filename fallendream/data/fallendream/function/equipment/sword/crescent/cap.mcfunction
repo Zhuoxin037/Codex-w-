@@ -143,7 +143,8 @@ scoreboard players set #cr_rem zx.meta 0
 execute if score #cr_e zx.meta matches 1 store result score #cr_rem zx.meta run data get storage manacore:out r.remaining
 execute if score #cr_e zx.meta matches 1 run scoreboard players operation #cr_tt zx.meta += #cr_rem zx.meta
 
-# ③ 加成% = Σ剩余tick / 20(向下取整), 上限 150
+# ③ 加成% = Σ剩余tick / 20(向下取整), 上限 150(原版) / 200(超限)
 scoreboard players operation @s zx.cr_b = #cr_tt zx.meta
 scoreboard players operation @s zx.cr_b /= #20 zx.meta
-execute if score @s zx.cr_b matches 151.. run scoreboard players set @s zx.cr_b 150
+execute if score @s zx.cr_ol matches 0 if score @s zx.cr_b matches 151.. run scoreboard players set @s zx.cr_b 150
+execute if score @s zx.cr_ol matches 1 if score @s zx.cr_b matches 201.. run scoreboard players set @s zx.cr_b 200

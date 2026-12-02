@@ -82,6 +82,11 @@ def doors(mc,f):
     edit(file,("positioned $(x) 81 $(z) positioned","positioned $(x) 81 $(z) align xz positioned"))
     file=f/"room/doors/tick.mcfunction"
     write(file,
+          # 2026-11-29: 落位后脚下没有 barrier 的木板 = 门洞早就开了/搬走了，直接回收。
+          # 以前只在 open_visual 的 0.25 格内回收，位置差 1 格就永远留在可以通过的门洞里。
+          "execute as @e[type=minecraft:block_display,tag=sd.floor_gate,tag=!sd.floor_gate_open,"
+          "tag=!sd.floor_gate_new,tag=!sd.floor_gate_ready,distance=0..] at @s "
+          "unless block ~ ~ ~ minecraft:barrier run function sweetdream_floor:room/doors/discard\n"
           "execute as @e[type=minecraft:block_display,tag=sd.floor_gate,tag=!sd.floor_gate_aligned,distance=0..] "
           "at @s align xz run function sweetdream_floor:room/doors/align\n"+text(file))
     mc("room/doors/align","tp @s ~ ~ ~","tag @s add sd.floor_gate_aligned")

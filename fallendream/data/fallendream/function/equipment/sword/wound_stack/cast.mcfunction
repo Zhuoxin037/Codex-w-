@@ -59,6 +59,16 @@ tag @e[tag=zx.wsk_t,distance=0..] remove zx.wsk_t
 execute at @s anchored eyes rotated ~ 0 positioned ^ ^ ^2.0 positioned ~-1.0 ~-1.3 ~-2.0 run tag @e[type=!#fallendream:no_damage,dx=2.0,dy=2.6,dz=4.0] add zx.wsk_t
 
 # 伤害 > 0 时一次投给范围内全部生物
+# 文案(2026-11-27): 施放时生命值低于一半 -> 受击者中**最近的、附有「噬心」**的一个
+#   改为真实伤害。★ 判定放在投递之前: fire 里要按这个标记把那个人从普通伤害里摘出去。
+scoreboard players set #wsk_lo zx.meta 0
+scoreboard players set #wsk_half zx.meta 0
+scoreboard players operation #wsk_half zx.meta = #max_hp zx.meta
+scoreboard players operation #wsk_half zx.meta /= #2 zx.meta
+execute if score #wsk_now zx.meta < #wsk_half zx.meta run scoreboard players set #wsk_lo zx.meta 1
+tag @e[tag=zx.wsk_tx,distance=0..] remove zx.wsk_tx
+execute if score #wsk_lo zx.meta matches 1 at @s run tag @e[tag=zx.wsk_t,tag=zx.status.shixin,distance=0..,sort=nearest,limit=1] add zx.wsk_tx
+
 execute if score #mp_out zx.meta matches 1.. run function fallendream:equipment/sword/wound_stack/fire
 
 # 清本轮标记

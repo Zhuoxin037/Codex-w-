@@ -49,6 +49,8 @@ function manacore:api/cooldown/start
 #   本轮"打到的名单"会被 pulse 抄到 zx.in_vic(见 profession/singer/pulse 末尾),
 #   超限用它附加「渊海」。
 tag @e[tag=zx.in_vic,distance=0..] remove zx.in_vic
+tag @e[tag=zx.in_first_v,distance=0..] remove zx.in_first_v
+scoreboard players set @s zx.in_first 0
 tag @a[tag=zx.j_ally_cast] remove zx.j_ally_cast
 tag @s add zx.j_ally_cast
 tag @s add zx.in_owner
@@ -61,6 +63,8 @@ execute if score @s zx.j_aw matches 1 run function fallendream:profession/singer
 
 # ⑥ 超限: 本轮伤害过的生物附加「渊海」 + 记下"1 秒后再唱一次"
 execute if score #in_ol zx.meta matches 1 run function fallendream:equipment/staff/intone/yuanhai
+# ⑥.5 原版档(2026-11-27 文案): 本轮最先受伤的那一只附加「渊海」
+execute if score #in_ol zx.meta matches 0 run function fallendream:equipment/staff/intone/first_yuanhai
 execute if score #in_ol zx.meta matches 1 run scoreboard players operation @s zx.in_next = #now manacore.meta
 execute if score #in_ol zx.meta matches 1 run scoreboard players add @s zx.in_next 20
 

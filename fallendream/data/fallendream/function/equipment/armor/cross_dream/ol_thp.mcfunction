@@ -15,4 +15,4 @@ scoreboard players operation #cd_hp zx.meta /= #100 zx.meta
 execute if score #cd_hp zx.meta matches ..0 run return 0
 
 scoreboard players operation #thp_v zx.meta = #cd_hp zx.meta
-function fallendream:lib/thp/add
+function fallendream:lib/thp/add_timed {seconds:15}

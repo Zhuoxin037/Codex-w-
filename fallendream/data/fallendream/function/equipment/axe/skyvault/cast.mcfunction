@@ -87,8 +87,14 @@ tag @s remove zx.sv_dive
 tag @s add zx.sv_rising
 scoreboard players set @s zx.sv_rise 1
 
-# 8 格内至多 5 个生物飘浮Ⅱ 3 秒(被卷上来)
-execute at @s run effect give @e[type=!#fallendream:no_damage,distance=0.1..8,sort=nearest,limit=5] minecraft:levitation 3 1 true
+# 8 格内至多 5 个生物飘浮Ⅱ: 常态 3 秒; 附有「白昼梦」的那只是 4 秒(2026-11-27 合稿)
+#   ★ /effect 的秒数只能字面量 ⇒ 先把这批冻成标签, 再按两档各给一条。
+#   ★ 先圈后给: 直接写两次带 limit 的选择器会各自重挑, 可能挑到不同的人。
+tag @e[tag=zx.sv_lev] remove zx.sv_lev
+execute at @s run tag @e[type=!#fallendream:no_damage,distance=0.1..8,sort=nearest,limit=5] add zx.sv_lev
+execute as @e[tag=zx.sv_lev,tag=zx.status.dream] run effect give @s minecraft:levitation 4 1 true
+execute as @e[tag=zx.sv_lev,tag=!zx.status.dream] run effect give @s minecraft:levitation 3 1 true
+tag @e[tag=zx.sv_lev] remove zx.sv_lev
 # 自身给一段缓降: 否则跃升刚结束就摔回地面, 那 0.5 秒的准备时间根本按不出俯冲
 effect give @s minecraft:slow_falling 5 0 true
 

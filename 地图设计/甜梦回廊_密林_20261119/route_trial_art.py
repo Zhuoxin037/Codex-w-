@@ -14,6 +14,11 @@ from map_icon_preview import GLYPHS, font
 
 INK = {"road": "#866342", "tree": "#526c35", "tree_open": "#477237", "collapse": "#9d4e32"}
 RIMS = {"room": "#987450", "seen": "#35666b", "fresh": "#a7742f", "focus": "#efcf90"}
+ITEM_ROOM = (
+    "道具房", "#3d5350 #628f7d #a6baa0 #e6c17d #948365",
+    ("....333..", "...31.13.", "..13...3.", ".1322231.", "13244321.",
+     "13234221.", "1322221..", ".12251...", "..111...."),
+)
 
 
 def parchment():
@@ -52,8 +57,11 @@ def parchment():
 
 
 def glyph(kind):
-    index = tuple(key for key,_ in STYLES).index(kind)
-    _, palette, pattern = GLYPHS[index]
+    if kind == "item_room":
+        _, palette, pattern = ITEM_ROOM
+    else:
+        index = tuple(key for key,_ in STYLES).index(kind)
+        _, palette, pattern = GLYPHS[index]
     colors = palette.split()
     art = Image.new("RGBA", (11,11))
     for y,row in enumerate(pattern,1):
@@ -110,22 +118,26 @@ def preview(path):
 
 
 def stage_resources(world, kinds):
-    def write_json(destination, path, value):
-        destination.writestr(path,json.dumps(value,ensure_ascii=False,separators=(",",":")))
-
     world = Path(world)
     with ZipFile(world/"resources.zip","w",ZIP_DEFLATED) as pack:
-        write_json(pack,"pack.mcmeta",{"pack":{"pack_format":55,"description":"坠梦 · 密林地图图层"}})
+        pack.writestr("pack.mcmeta", json.dumps({"pack":{"pack_format":55,"description":"坠梦 · 密林地图图层"}},
+                                               ensure_ascii=False,separators=(",",":")))
         for name,art in assets(kinds).items():
-            pixels = BytesIO()
-            art.save(pixels,format="PNG")
-            pack.writestr(f"assets/fallenroute/textures/item/panel/{name}.png",pixels.getvalue())
-            write_json(pack,f"assets/fallenroute/items/panel/{name}.json",{
-                "model":{"type":"minecraft:model","model":f"fallenroute:item/panel/{name}"},
-            })
-            write_json(pack,f"assets/fallenroute/models/item/panel/{name}.json",{
-                "gui_light":"front","ambientocclusion":False,
-                "textures":{"surface":f"fallenroute:item/panel/{name}"},
-                "elements":[{"from":[0,0,7.997],"to":[16,16,8.003],"shade":False,
-                             "faces":{side:{"uv":[0,0,16,16],"texture":"#surface"} for side in ("north","south")}}],
-            })
+            for path, body in panel_entries(name, art):
+                pack.writestr(path,body)
+
+
+def panel_entries(name, art):
+    pixels = BytesIO()
+    art.save(pixels,format="PNG")
+    yield f"assets/fallenroute/textures/item/panel/{name}.png", pixels.getvalue()
+    for subfolder, value in (
+        ("items", {"model":{"type":"minecraft:model","model":f"fallenroute:item/panel/{name}"}}),
+        ("models/item", {
+            "gui_light":"front","ambientocclusion":False,
+            "textures":{"surface":f"fallenroute:item/panel/{name}"},
+            "elements":[{"from":[0,0,7.997],"to":[16,16,8.003],"shade":False,
+                         "faces":{side:{"uv":[0,0,16,16],"texture":"#surface"} for side in ("north","south")}}],
+        }),
+    ):
+        yield f"assets/fallenroute/{subfolder}/panel/{name}.json", json.dumps(value,ensure_ascii=False,separators=(",",":")).encode()

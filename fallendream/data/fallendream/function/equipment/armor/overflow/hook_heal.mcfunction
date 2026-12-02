@@ -27,7 +27,8 @@ execute if score #ovf zx.meta matches ..0 run return 0
 # ---- 超限：上限改成最大生命 ×3，且必须走 lib/thp/set 而不是 add ----
 #   ★ lib/thp/add 内部把上限夹到 ×2（蓄意/溢流的老口径），这里要 ×3，
 #     只能自己算好"已有 + 溢出"再调 set（set 本身不夹，是 add 夹的）。
-execute unless score #ovf_ol zx.meta matches 1 run function fallendream:lib/thp/add
+execute unless score #ovf_ol zx.meta matches 1 run scoreboard players operation #thp_v zx.meta = #ovf zx.meta
+execute unless score #ovf_ol zx.meta matches 1 run function fallendream:lib/thp/add_timed {seconds:10}
 execute unless score #ovf_ol zx.meta matches 1 run return 0
 scoreboard players add @s zx.thp 0
 scoreboard players operation #ovf_new zx.meta = @s zx.thp
@@ -37,4 +38,4 @@ scoreboard players set #ovf_3 zx.meta 3
 scoreboard players operation #ovf_mh zx.meta *= #ovf_3 zx.meta
 execute if score #ovf_new zx.meta > #ovf_mh zx.meta run scoreboard players operation #ovf_new zx.meta = #ovf_mh zx.meta
 scoreboard players operation #thp_v zx.meta = #ovf_new zx.meta
-function fallendream:lib/thp/set
+function fallendream:lib/thp/set_timed {seconds:10}

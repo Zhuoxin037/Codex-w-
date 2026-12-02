@@ -69,6 +69,6 @@ function manacore:api/cooldown/start
 scoreboard players set @s zx.bd_song 1
 
 # ⑦ 表现
-execute at @s run particle minecraft:note ~ ~1 ~ 0.6 0.6 0.6 0.05 20 normal
+execute at @s rotated ~ 0 run function fallendream:equip/fx/ballad/score
 execute at @s run playsound minecraft:block.note_block.chime player @a ~ ~ ~ 1.0 1.2
 tellraw @s [{"text":"歌谣: 下一次攻击将以 ","color":"yellow"},{"score":{"name":"@s","objective":"zx.bd_tune"},"color":"gold"},{"text":" 层「曲调」奏响","color":"yellow"}]

@@ -1,5 +1,5 @@
 execute unless entity @s[tag=zx.status.yehuo] run return 0
-tag @s add zx.nb_first
+tag @s add zx.nb_seen
 function fallendream:internal/bow/payload
 data modify storage zx:work a.nb_measure set value 1b
 function fallendream:internal/attack/submit_extra
@@ -9,6 +9,6 @@ scoreboard players operation #nb_bounce zx.meta *= #6 zx.meta
 scoreboard players operation #nb_bounce zx.meta /= #10 zx.meta
 execute store result storage zx:work shot_stack[-1].damage double 0.001 run scoreboard players get #nb_bounce zx.meta
 effect give @s minecraft:slowness 4 1 true
-execute at @s as @e[type=#fallendream:hostile,tag=!zx.nb_first,distance=..6,sort=nearest,limit=1] run function fallendream:equipment/bow/night_bind/jump
-tag @s remove zx.nb_first
+execute at @s as @e[type=#fallendream:hostile,tag=!zx.nb_seen,distance=..6,sort=nearest,limit=1] run function fallendream:equipment/bow/night_bind/jump
+
 scoreboard players reset @s zx.nb_extra

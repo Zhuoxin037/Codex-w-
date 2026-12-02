@@ -27,3 +27,10 @@ data modify storage zx:in arg set value {target:"@e[]",damage:0.0,read:"manacore
 #    整个函数不加载)。写成"整体是字符串"的单值才合法。
 data modify storage zx:in arg.target set value "@e[scores={zx.ch_p=1}]"
 function fallendream:internal/attack/api_skill
+
+# ④ 「白昼梦」: 名单已由 pass_set ③.5 在水晶处冻结(基版最近 2 个 / 超限全部受击者)。
+#   ★ 必须排在打伤害**之后** —— 基版"最多 2 个"是按本次受击者挑的, 先挂就分不出
+#     "这次打到了谁"; 而且白昼梦的伤害乘区判的是**施法者自己**(out_mul_tag),
+#     不会反过来改变这一发的数值。
+#   ★ 这里 @s 仍是释放者玩家 -> tag/mark 内部的 dream_check 能正常攒「回光」。
+execute if entity @e[tag=zx.ch_d,limit=1] run function fallendream:tag/mark {target:"@e[tag=zx.ch_d]",mark:"dream"}

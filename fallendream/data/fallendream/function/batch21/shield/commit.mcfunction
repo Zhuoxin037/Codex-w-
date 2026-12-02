@@ -1,6 +1,10 @@
 $data modify storage zx:b21 p."$(owner)".shields set from storage zx:work s2_keep
 scoreboard players operation @s zx.s2_abs_next = #now manacore.meta
 scoreboard players add @s zx.s2_abs_next 1200
+scoreboard players operation @s zx.s2_abs_last = #now manacore.meta
+scoreboard players add @s zx.s2_abs_last 1200
+data modify storage zx:work s2_queue set from storage zx:work s2_keep
+execute if data storage zx:work s2_queue[0] run function fallendream:batch21/shield/last
 data modify storage zx:work s2_queue set from storage zx:work s2_keep
 execute if data storage zx:work s2_queue[0] run function fallendream:batch21/shield/next
 tag @s remove zx.s2_shield

@@ -34,6 +34,15 @@ execute store result score #ltc_iid zx.meta run data get entity @s UUID[0]
 tag @e[tag=zx.ltc_now,distance=0..] remove zx.ltc_now
 execute as @e[type=!#fallendream:no_damage,distance=..4,nbt={active_effects:[{id:"minecraft:slowness"}]}] run tag @s add zx.ltc_now
 
+# ②.5 每秒伤害的名单 = 处于缓慢 **或** 附有「渊海」（2026-11-27 联动稿）
+#   原文："领域每秒对其中处于缓慢状态或附有「渊海」的生物造成一次…伤害。"
+#   ★ 单独用 zx.ltc_dmg，不要折进 zx.ltc_now —— 后者还兼着"缓慢计时"的语义，
+#     混进带渊海但没缓慢的会污染 ③④：它们会被记成"见过带缓慢"，等哪天真的
+#     不带缓慢了就往 ④ 里撞，白吃一段击退伤害。
+tag @e[tag=zx.ltc_dmg,distance=0..] remove zx.ltc_dmg
+execute as @e[tag=zx.ltc_now,distance=0..] run tag @s add zx.ltc_dmg
+execute as @e[type=!#fallendream:no_damage,distance=..4,tag=zx.status.yuanhai] run tag @s add zx.ltc_dmg
+
 # ③ 记进"本领域见过它带缓慢": zx.ltc_slow 标签 + zx.ltc_fid = 本领域实例号
 execute as @e[tag=zx.ltc_now,distance=0..] run function fallendream:equipment/staff/late_court/lt_seen
 
@@ -63,7 +72,7 @@ data modify storage zx:work a.num set from entity @s data.zx.dmg
 data modify storage zx:work a.s2_b_num set value {n:0,d:1}
 data modify storage zx:work a.s2_b_num set from entity @s data.zx.s2_b_dmg
 function fallendream:lib/num/plain
-data modify storage zx:work a.target set value "@e[type=!#fallendream:no_damage,tag=zx.ltc_now,distance=0..]"
+data modify storage zx:work a.target set value "@e[tag=zx.ltc_dmg,distance=0..]"
 data modify storage zx:work a.type set value "minecraft:player_attack"
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type
 data modify storage zx:work a.u0 set from entity @s data.zx.u[0]

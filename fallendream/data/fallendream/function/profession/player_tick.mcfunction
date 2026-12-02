@@ -11,3 +11,5 @@ execute if score @s zx.wp_switch matches 1.. unless score @s zx.wp_until > #now 
 execute if score @s zx.job matches 4 if score @s zx.j_form matches 0 run scoreboard players operation @s zx.j_dlast = @s zx.j_dmg
 
 function fallendream:profession/weapon_guard
+
+function fallendream:batch22/tick

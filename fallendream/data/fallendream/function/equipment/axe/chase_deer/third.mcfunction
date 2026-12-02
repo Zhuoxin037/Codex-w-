@@ -23,5 +23,8 @@ data modify storage zx:work a.s2_b_num set value {n:0,d:1}
 data modify storage zx:work a.s2_b_num set from storage zx:work s2_b_s2_deer_damage
 function fallendream:lib/num/plain
 function fallendream:internal/attack/submit_skill
+# ③ 真伤那一路: 命中后使其附加「噬心」(2026-11-27 口径: 只在这条分支上挂)
+#   ★ 必须排在 ④ 摘 zx.s2_hit 之前 —— 这里按标签定位。
+execute if score @s zx.s2_loss >= #s2_deer_req zx.meta if entity @e[tag=zx.s2_hit,distance=..9] run function fallendream:tag/mark {target:"@e[tag=zx.s2_hit,distance=..9]",mark:"shixin"}
 tag @e[tag=zx.s2_hit,distance=..10] remove zx.s2_hit
 execute rotated ~ 0 positioned ^ ^1 ^4 run particle minecraft:sweep_attack ~ ~ ~ 0 0 3 0 6 force

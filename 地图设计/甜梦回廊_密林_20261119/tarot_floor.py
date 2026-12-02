@@ -9,6 +9,8 @@ import sys
 from floor_route_map import DIMS
 from migrate_world_resources import WORLD, ROOT, MASTER, ENABLED
 from tarot_art import COLORS, card_assets
+from tarot_deck import EXTRA
+from tarot_rules import RULES
 
 
 PACK = "zzzzzzzz_fallendream_tarot"
@@ -19,12 +21,9 @@ S = T+"floor"
 M = "ft.math"
 ACTIVE = "tag=sd.floor_run,tag=zx.rg_active,tag=!sd.rejoin_pending,scores={sd.floor_death=0}"
 PLAYERS = f"@a[{ACTIVE},distance=0..]"
-CARDS = {
-    1: ("fool","愚人","魔耗浮动 ±60%　敌方攻击浮动 ±30%","魔耗越低，敌方攻击越强"),
-    2: ("lovers","恋人","5 格内相伴 2 秒，玩家回 4、敌人回 8 生命，每场最多两次",
-        "拉开超过 8 格持续 2 秒，血量比例较低者回血，玩家 6／敌人 12，每场最多两次"),
-    3: ("tower","高塔","击破石柱，倒塌对敌 16 伤害，对友 9 伤害","击破石柱，升起 8 秒掩体"),
-}
+CARDS = {1: ("fool","愚人"), 2: ("lovers","恋人"), 3: ("tower","高塔"),
+         **{i:spec[:2] for i,spec in EXTRA.items()}}
+CARD_MARK = "fd_tarot_lore:2b"
 SCENE_END=69
 SCENE_CENTER="2.75 82.56 72.5"
 SCENE_PLAYING=f"if score #scene {M} matches 0..{SCENE_END-1}"
@@ -32,6 +31,65 @@ SCENE_PLAYING=f"if score #scene {M} matches 0..{SCENE_END-1}"
 
 def j(value):
     return json.dumps(value,ensure_ascii=False,separators=(",",":"))
+
+
+# ---------------------------------------------------------------- 手牌
+# 2026-11-29 用户要求：抽到什么牌，背包里就给一张同名实体牌，换牌时替换。
+# 牌是纯展示道具（paper + fallentarot 牌面模型 + custom_data ft_card 标记），
+# 不参与任何结算；lore 按包内标准排版（✦ 段标题与灰色折行正文）。
+
+
+def snbt(value):
+    """把 Python 值写成 SNBT 文本（只覆盖 lore / 组件用得到的类型）。"""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(snbt(v) for v in value) + "]"
+    if isinstance(value, dict):
+        return "{" + ",".join(f"{k}:{snbt(v)}" for k, v in value.items()) + "}"
+    raise TypeError(type(value))
+
+
+def hand_lore(paragraphs, color):
+    from dream_lore import blank, body, heading
+
+    return [{"text": "塔罗牌", "color": color, "bold": True, "italic": False},
+            blank(), heading("✦ 楼层效果"),
+            *(line for paragraph in paragraphs for line in body(paragraph))]
+
+
+def hand_fields(name, side, paragraphs, color):
+    return (f'{{side:{snbt(side)},rules:{snbt(paragraphs)},color:{snbt(color)},'
+            f'title:{snbt(name+" · "+side)},lore:{snbt(snbt(hand_lore(paragraphs, color)))},'
+            f'fd_text:1b,{CARD_MARK}}}')
+
+
+def card_faces(key):
+    return (("正位", RULES[key][0], COLORS[key]), ("逆位", RULES[key][1], "#d9a9f4"))
+
+
+def card_rows(key, name):
+    return [f'data modify storage {S} card merge value {{key:"{key}",name:"{name}"}}',
+            *(f"execute if score #reverse {M} matches {rev} run data modify storage {S} card merge value "
+              + hand_fields(name, *face) for rev,face in enumerate(card_faces(key)))]
+
+
+INFO_ROWS = (
+    '$tellraw @s {text:"$(title)",color:"$(color)",bold:true,italic:false}',
+    f'tellraw @s {{nbt:"card.rules[]",storage:"{S}",separator:{{text:"\\n"}},color:"gray",italic:false}}',
+)
+
+HAND_ROWS = (
+    'clear @s minecraft:paper[minecraft:custom_data~{ft_card:1b}]',
+    f'$give @s minecraft:paper[minecraft:custom_data={{ft_card:1b,fd_text:1b,{CARD_MARK}}},'
+    'minecraft:item_model="fallentarot:$(key)",minecraft:max_stack_size=1,'
+    'minecraft:item_name={text:"$(title)",color:"$(color)",bold:true,italic:false},'
+    'minecraft:lore=$(lore)]',
+)
 
 
 class Overlay:
@@ -66,7 +124,11 @@ class Overlay:
         if len(matching)!=1:
             raise ValueError((name,needle,matching))
         at=matching[0]+int(after)
-        self.mc(name,*old[:at],*rows,*old[at:])
+        # 重跑本脚本时不要重复插入（以前每跑一次就多一行，会把倍率算两遍）。
+        fresh=[row for row in rows if row not in old]
+        if not fresh:
+            return
+        self.mc(name,*old[:at],*fresh,*old[at:])
 
 
 def stage(world,source):
@@ -76,12 +138,14 @@ def stage(world,source):
         p.asset(f"data/minecraft/tags/function/{event}.json",j({"values":[T+event]}))
     p.ft("load",*(f"scoreboard objectives add {name} dummy" for name in
         (M,"ft.room","ft.rev","ft.mana","ft.vote","ft.serial","ft.cap","ft.age")),
-        f"scoreboard players add #rev {M} 0",f"scoreboard players set #100 {M} 100")
+        f"scoreboard players add #rev {M} 0",f"scoreboard players set #100 {M} 100",f"function {T}arc/load")
     lifecycle(p)
     reveal(p)
     fool(p)
     from tarot_combat import combat
     combat(p)
+    from tarot_arcana import arcana
+    arcana(p)
     from tarot_tools import tools
     tools(p)
     return p.root
@@ -105,21 +169,24 @@ def lifecycle(p):
         f"scoreboard players add #rev {M} 1",
         f"execute store result storage {S} card.id int 1 run scoreboard players get #card {M}",
         f"execute store result storage {S} card.reverse byte 1 run scoreboard players get #reverse {M}",
-        *(f"execute if score #card {M} matches {i} run function {T}card/{key}" for i,(key,*_) in CARDS.items()))
-    for _,(key,name,up,down) in CARDS.items():
-        p.ft(f"card/{key}", f'data modify storage {S} card merge value {{key:"{key}",name:"{name}"}}',
-            *(f'execute if score #reverse {M} matches {rev} run data modify storage {S} card merge value '
-              f'{{side:"{side}",detail:"{detail}",color:"{color}"}}' for rev,side,detail,color in
-              ((0,"正位",up,COLORS[key]),(1,"逆位",down,"#d9a9f4"))))
+        *(f"execute if score #card {M} matches {i} run function {T}card/{key}" for i,(key,*_) in CARDS.items()),
+        f"execute as {PLAYERS} run function {T}card/hand with storage {S} card")
+    # 【手牌】先清掉旧牌再发新的 —— clear 只认 ft_card 标记的纸，
+    # 不会碰「倒像镜 / 空白牌」(ft_tool) 和玩家自己的纸。
+    p.ft("card/hand", *HAND_ROWS)
+    for key,name in CARDS.values():
+        p.ft(f"card/{key}", *card_rows(key,name))
     p.ft("tick",
         f"execute as @a[scores={{ft.cap=1..}}] run function {T}love/restore_previous",
+        f"execute as @a[tag=ft.in_fight,tag=!sd.floor_run] run function {T}arc/remove",
         f"execute unless entity @a[tag=sd.floor_run] run return run function {T}idle",
         *(f"execute {'if' if i else 'unless'} data storage {R} {{floor:2}} in {dim} run function {T}dimension"
           for i,dim in enumerate(DIMS)))
     p.ft("idle",
         f"execute {SCENE_PLAYING} run scoreboard players set #scene {M} {SCENE_END}",
         *(f"execute in {dim} if entity @e[tag=ft.scene,distance=0..] run kill @e[tag=ft.scene,distance=0..]" for dim in DIMS),
-        *(f"execute in {dim} if entity @e[tag=ft.tower,distance=0..] run function {T}combat/clear" for dim in DIMS))
+        *(f"execute in {dim} if entity @e[tag={tag},distance=0..] run function {T}combat/clear"
+          for dim in DIMS for tag in ("ft.tower","ft.center")))
     p.ft("dimension",
         f"execute {SCENE_PLAYING} positioned {SCENE_CENTER} run function {T}scene/tick",
         f"execute if data storage {S} vote run function {T}tool/tick",
@@ -129,8 +196,7 @@ def lifecycle(p):
     p.mc(F+"run/arrive",*arrive,
          f"execute if score #scene {M} matches -1 run return run function {T}scene/start",
          f"execute if score #scene {M} matches {SCENE_END} run function {T}scene/report")
-    p.ft("info",
-         '$tellraw @s [{text:"◇  $(name) · $(side)",color:"$(color)",bold:true,hover_event:{action:"show_text",value:{text:"$(detail)",color:"white"}}}]')
+    p.ft("info", *INFO_ROWS)
     for view,x,y,z,size in (("normal",.97,1.30,2.7472,.29),("compact",.71,.95,1.8268,.21),("narrow",.53,.71,1.3002,.16)):
         path=f"fallenroute:floor/board/{view}"
         rows=map_roads(p.read(path),view)
@@ -153,7 +219,7 @@ def reveal(p):
          f'execute if entity @s[{ACTIVE}] {SCENE_PLAYING} run return fail',
          *p.read("fallenroute:floor/available"))
     p.ft("scene/start",
-        f"execute store result score #card {M} run random value 1..3 fallentarot:cards",
+        f"execute store result score #card {M} run random value 1..{len(CARDS)} fallentarot:cards",
         f"execute store result score #reverse {M} run random value 0..1 fallentarot:cards",
         f"function {T}set_card",
         f"scoreboard players set #scene {M} 0",
@@ -225,7 +291,7 @@ def reveal(p):
         '$summon minecraft:text_display ~ ~-.94 ~ {Tags:["ft.scene"],billboard:"center",background:0,shadow:1b,brightness:{block:15,sky:15},'
         'text:{text:"$(name) · $(side)",color:"$(color)",bold:true},'
         'transformation:{translation:[0f,0f,0f],scale:[.50f,.50f,.50f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}',
-        f'$title {PLAYERS} actionbar {{text:"$(detail)",color:"$(color)"}}',
+        f'$title {PLAYERS} actionbar {{text:"$(title)",color:"$(color)"}}',
         f"playsound minecraft:block.amethyst_block.chime master {PLAYERS} ~ ~ ~ .85 .8")
 
 

@@ -43,3 +43,8 @@ execute if score #ff_ol zx.meta matches 1 run function fallendream:equipment/sta
 
 # ④ 全部萤火朝前方射出
 function fallendream:equipment/staff/firefly_staff/fire_all with storage zx:work firefly
+
+# ⑤ 文案(2026-11-27): 每轮主动发射中，第一枚直接命中的萤火使该生物附加「流火」
+#   ★ 必须在 fire_all **之后**再置位: 先置位的话, 上一轮残留的萤火可能抢在
+#     这一轮第一枚之前命中, 把"这一轮的名额"用掉。
+scoreboard players set @s zx.ff_first 1

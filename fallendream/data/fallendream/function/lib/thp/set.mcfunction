@@ -13,10 +13,22 @@ execute if entity @s[tag=zx.s2_shield] run function fallendream:batch21/shield/e
 #   profession/mage/p_rebirth 用它，两者同时触发的概率极低，暂按独占处理。
 # 【★ 为什么先摘再挂 ★】同一 id 的 modifier 重复 add 会失败；摘不存在的会失败但
 #   不截断后续命令，所以用标签 zx.thp_on 当"挂过"的判据。
-# 【★ 时长 60 秒 / 到期由 lib/thp/tick 收 ★】不每秒刷新效果 —— absorption 效果
-#   每 tick 会把吸收量重置到满级，每秒刷新等于"永远打不空"。所以给一次性长时长，
-#   被打空 / 到期都由 tick 那边检测后 clear。
+# 【时长】默认 60 秒。指定时长时保留共享池已有的较晚到期刻。
 # ============================================================
+
+# 算出共享池到期刻和原版吸收的持续秒数。
+scoreboard players set #thp_seconds zx.meta 60
+execute if score #thp_request zx.meta matches 1.. run scoreboard players operation #thp_seconds zx.meta = #thp_request zx.meta
+scoreboard players set #thp_tps zx.meta 20
+scoreboard players operation #thp_due zx.meta = #thp_seconds zx.meta
+scoreboard players operation #thp_due zx.meta *= #thp_tps zx.meta
+scoreboard players operation #thp_due zx.meta += #now manacore.meta
+execute if score #thp_request zx.meta matches 1.. if entity @s[tag=zx.thp_on] run scoreboard players operation #thp_due zx.meta > @s zx.thp_end
+scoreboard players reset #thp_request zx.meta
+scoreboard players operation #thp_seconds zx.meta = #thp_due zx.meta
+scoreboard players operation #thp_seconds zx.meta -= #now manacore.meta
+scoreboard players add #thp_seconds zx.meta 19
+scoreboard players operation #thp_seconds zx.meta /= #thp_tps zx.meta
 
 # ① 目标点数落到玩家账本（负数/没分数一律按 0）
 scoreboard players set @s zx.thp 0
@@ -46,11 +58,11 @@ scoreboard players operation #thp_mod zx.meta -= #thp_all zx.meta
 scoreboard players remove #thp_lv zx.meta 1
 
 # ⑦ 交给宏件（modifier 的数值与 effect 的等级都只能是字面量）
-data modify storage zx:work thp set value {amp:0,mod:0}
+data modify storage zx:work thp set value {amp:0,mod:0,seconds:60}
 execute store result storage zx:work thp.amp int 1 run scoreboard players get #thp_lv zx.meta
 execute store result storage zx:work thp.mod int 1 run scoreboard players get #thp_mod zx.meta
-function fallendream:lib/thp/apply with storage zx:work thp
+execute store result storage zx:work thp.seconds int 1 run scoreboard players get #thp_seconds zx.meta
+function fallendream:lib/thp/apply_timed with storage zx:work thp
 
-# ⑧ 记到期刻（60 秒后；重置时刷新）
-scoreboard players operation @s zx.thp_end = #now manacore.meta
-scoreboard players add @s zx.thp_end 1200
+# ⑧ 记录到期刻。
+scoreboard players operation @s zx.thp_end = #thp_due zx.meta

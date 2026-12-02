@@ -29,6 +29,7 @@ scoreboard players set #t zx.meta 0
 execute store result score #t zx.meta run data get storage zx:out r.cd 1000
 scoreboard players operation #cdr zx.meta -= #t zx.meta
 execute if score #cdr zx.meta matches ..-1 run scoreboard players set #cdr zx.meta 0
+execute if score @s zx.job matches 1 if items entity @s armor.legs *[custom_data~{zx:["plentitude"]}] if score @s zx.b22_full matches 160 run scoreboard players add #cdr zx.meta 80
 execute if score #cdr zx.meta matches 1001.. run scoreboard players set #cdr zx.meta 1000
 # ② 长冷却开关
 scoreboard players set #cdex zx.meta 0

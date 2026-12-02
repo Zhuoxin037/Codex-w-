@@ -19,5 +19,5 @@ function fallendream:lib/num/plain
 function fallendream:internal/damage/with_from with storage zx:work a
 function fallendream:profession/twin/essence_cap
 execute as @e[tag=zx.j_path_v,distance=0..30] run function fallendream:profession/twin/essence_target
-execute if score @s zx.j_il_t matches 1.. run function fallendream:profession/twin/path_stops
+execute if score @s zx.j_il_t matches 1.. run function fallendream:equipment/sword/illusion/path_stops
 tag @e[tag=zx.j_path_v,distance=0..30] remove zx.j_path_v

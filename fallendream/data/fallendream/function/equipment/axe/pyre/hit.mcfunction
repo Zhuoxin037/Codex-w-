@@ -16,6 +16,7 @@
 # ============================================================
 
 advancement revoke @s only fallendream:equipment/axe/pyre_hit
+
 # ---- 满蓄力闸(2026-10-10, 全包统一口径) ----
 #   平A 没**蓄满力**这一发就不触发本被动。判定与出参见 lib/atk_charge 头部
 #   (每刻只算一次 + 玩家级 `@s zx.atk_ok`)。
@@ -46,9 +47,15 @@ execute at @s run function fallendream:internal/attack/api_extra
 # ② 使其燃烧 X×0.05 秒 = X tick(直接写 Fire)
 execute at @s as @e[type=!#fallendream:no_damage,distance=..2] store result entity @s Fire short 1 run scoreboard players get #py_x zx.meta
 
+# ②.5 使其附加「流火」+ 记下"第一段打到过它"(2026-11-27 补)
+#   ★ zx.py_hit1 是给 boom 用的快照: 文案的「夜火」只给**两段都被命中**的那批,
+#     而 2 秒后玩家已经走开了, 不能再按"当时 2 格内"重算。
+#   ★ 排在 ② 之后: 先把火点着, 再挂状态标签, 两条互不依赖。
+execute at @s run function fallendream:tag/mark {target:"@e[type=!#fallendream:no_damage,distance=..2]",mark:"liuhuo"}
+execute at @s run tag @e[type=!#fallendream:no_damage,distance=..2] add zx.py_hit1
+
 # ③ 排 2 秒后(40 tick)第二段: 自身 5 格内 X×0.5
 scoreboard players set @s zx.py_d 40
 
 # ④ 表现
-execute at @s run particle minecraft:lava ~ ~0.5 ~ 1.4 0.3 1.4 0.02 24 normal
 execute at @s run playsound minecraft:entity.blaze.burn player @a ~ ~ ~ 1.0 0.9

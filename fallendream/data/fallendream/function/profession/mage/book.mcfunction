@@ -1,5 +1,5 @@
 function fallendream:equipment/armor/eagle_hat/orb_before
-scoreboard players remove @s zx.j_orb 1
+function fallendream:batch22/mage/spend_one
 function fallendream:equipment/armor/eagle_hat/orb_after
 scoreboard players operation @s zx.j_book_t = #now manacore.meta
 execute unless score @s zx.j_pay_t = #now manacore.meta run return 0

@@ -13,12 +13,16 @@ execute unless data storage manacore:out r{success:1b} run return fail
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:mana_crystal",cooldown_seconds:30.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
-data modify storage manacore:in arg set value {uuid:"",id:"job_mana_crystal",type:"fallendream:mana_crystal",duration_seconds:10.0}
+function fallendream:profession/mage/tally
+scoreboard players operation @s zx.j_cr_t = #jorbs zx.meta
+scoreboard players add @s zx.j_cr_t 2
+scoreboard players operation @s zx.j_cr_t *= #j20 zx.meta
+data modify storage manacore:in arg set value {uuid:"",id:"job_mana_crystal",type:"fallendream:mana_crystal",duration:0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
+execute store result storage manacore:in arg.duration int 1 run scoreboard players get @s zx.j_cr_t
 function manacore:api/formation/create
-scoreboard players set @s zx.j_cr_t 200
 scoreboard players set @s zx.j_cr_n 0
-scoreboard players set @s zx.j_cr_d 5
+scoreboard players set @s zx.j_cr_d 4
 
 scoreboard players set @s zx.j_cr_book 0
 scoreboard players set @s zx.j_cr_sor 0
@@ -26,4 +30,4 @@ execute if score @s zx.j_book_t = #now manacore.meta run scoreboard players set 
 execute if score @s zx.j_sor_t = #now manacore.meta run scoreboard players set @s zx.j_cr_sor 1
 
 scoreboard players operation @s zx.j_cr_end = #now manacore.meta
-scoreboard players add @s zx.j_cr_end 200
+scoreboard players operation @s zx.j_cr_end += @s zx.j_cr_t

@@ -31,7 +31,7 @@ function fallendream:lib/mana/pay
 
 # ② 魔力不足 -> 这一发不生效(显式清掉付账标记, 坑 141)
 execute if data storage manacore:out r{success:0b} run scoreboard players set @s zx.rs_paid 0
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭不会触发逆弦","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ③ 记下"这一发付过账"(写在射手身上, 不写在箭上 —— 坑 141)

@@ -34,6 +34,16 @@ data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
 data modify storage zx:in arg.s2_b_damage set from storage manacore:out r.s2_b_damage
 execute at @e[tag=zx.br_side,distance=0..,limit=1] run function fallendream:internal/attack/api_skill
 
+# ③.5 支线接续: 这道支线打中的那只若带「折光」-> 消除它(并记入链上已用)
+#   文案:"支线命中附有「折光」的生物时也能接续此效果。"
+#   ★ 口径(需要用户点头): "接续"按**同一套跳转处理**落地 = 消耗这只的「折光」并记进
+#     zx.br_used, 主链后面的跳转会因此跳不过它。**不**另开一棵支线树 ——
+#     一条支线再分支会指数膨胀, 与"整体最多重复 8 次"的段数上限相冲突。
+execute if entity @e[tag=zx.br_side,distance=0..,limit=1,tag=zx.br_g] run scoreboard players set #br_sc zx.meta 1
+execute if score #br_sc zx.meta matches 1 as @e[tag=zx.br_side,distance=0..,limit=1] at @s run function fallendream:equipment/staff/bent_ray/take_zg
+execute if score #br_sc zx.meta matches 1 run tag @e[tag=zx.br_side,distance=0..] add zx.br_used
+scoreboard players set #br_sc zx.meta 0
+
 # ④ 表现 + 摘临时标签
 execute at @e[tag=zx.br_side,distance=0..,limit=1] run particle minecraft:end_rod ~ ~1 ~ 0.2 0.2 0.2 0.06 10 normal
 tag @e[tag=zx.br_side,distance=0..] remove zx.br_side

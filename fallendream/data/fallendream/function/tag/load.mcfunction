@@ -5,6 +5,14 @@ data modify storage zx:config tag_v2_initialized set value 1b
 # 新缓存仅保存图标指纹；reload不推进任何状态。
 execute unless data storage zx:config obj_zx_icon_ext run scoreboard objectives add zx.icon_ext dummy
 data modify storage zx:config obj_zx_icon_ext set value 1b
+execute unless data storage zx:config tag_weapon_v1 run scoreboard objectives add zx.icon_weapon dummy
+execute unless data storage zx:config tag_weapon_v1 run scoreboard objectives add zx.icon_star dummy
+execute unless data storage zx:config tag_weapon_v1 run scoreboard objectives add zx.icon_oath dummy
+execute unless data storage zx:config tag_weapon_v1 run scoreboard objectives add zx.icon_host dummy
+execute unless data storage zx:config tag_weapon_v1 run scoreboard objectives add zx.icon_red dummy
+execute unless data storage zx:config tag_weapon_v1 run scoreboard objectives add zx.icon_white dummy
+data modify storage zx:config tag_weapon_v1 set value 1b
+scoreboard players set #vis_oath_unit zx.meta 256
 scoreboard players set #tag_clock zx.meta 0
 scoreboard players set #icon_t zx.meta 0
 

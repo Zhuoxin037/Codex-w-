@@ -6,6 +6,7 @@ tag @e[distance=0..,scores={zx.stg=1..},tag=!zx.icon_custom] add zx.icon_custom
 tag @e[distance=0..,tag=zx.status.dianci,tag=!zx.icon_custom] add zx.icon_custom
 tag @e[distance=0..,tag=zx.rb_rainbow,tag=!zx.icon_custom] add zx.icon_custom
 tag @e[distance=0..,scores={zx.fcv_st=1..},tag=!zx.icon_custom] add zx.icon_custom
+function fallendream:tag/weapon_scan
 execute as @e[distance=0..,tag=zx.icon_custom] at @s run function fallendream:tag/custom_watch
 
 scoreboard players remove @e[distance=0..,type=minecraft:text_display,tag=zx.icon_v2] zx.icon_ttl 2

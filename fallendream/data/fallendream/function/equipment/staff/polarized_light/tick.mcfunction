@@ -27,6 +27,22 @@ execute unless score @s zx.pl_ol matches 1 run tag @e[type=!#fallendream:no_dama
 execute if score @s zx.pl_ol matches 1 run tag @e[type=!#fallendream:no_damage,distance=..12,sort=nearest,limit=3] add zx.pl_lock
 
 # ② 有目标才算伤害(当前魔力 ×0.05; 目标 = 全部锁定的, 基础 1 个 / 超限 3 个)
+# ①.5 【文案(2026-11-27)】连续照射同一生物 1 秒后, 下一次命中附「流火」。
+#   每秒(基础)/每 0.5 秒(超限)都会重挑最近目标, 所以"还是同一只"= 连续照射还在继续。
+#   指纹用 UUID[0]+UUID[3] 两个整数, 换目标就清零重新计时。
+scoreboard players set #pl_u0 zx.meta 0
+scoreboard players set #pl_u3 zx.meta 0
+execute store result score #pl_u0 zx.meta run data get entity @e[tag=zx.pl_lock,distance=0..,sort=nearest,limit=1] UUID[0]
+execute store result score #pl_u3 zx.meta run data get entity @e[tag=zx.pl_lock,distance=0..,sort=nearest,limit=1] UUID[3]
+execute unless score @s zx.pl_pu0 = #pl_u0 zx.meta run scoreboard players set @s zx.pl_dw 0
+execute if score @s zx.pl_pu0 = #pl_u0 zx.meta unless score @s zx.pl_pu3 = #pl_u3 zx.meta run scoreboard players set @s zx.pl_dw 0
+scoreboard players operation @s zx.pl_pu0 = #pl_u0 zx.meta
+scoreboard players operation @s zx.pl_pu3 = #pl_u3 zx.meta
+scoreboard players add @s zx.pl_dw 1
+# 满 1 秒: 基础 1 拍 = 1 秒 -> 第 2 拍起; 超限 1 拍 = 0.5 秒 -> 第 3 拍起
+execute if score @s zx.pl_ol matches 0 if score @s zx.pl_dw matches 2.. run scoreboard players set @s zx.pl_arm 1
+execute if score @s zx.pl_ol matches 1 if score @s zx.pl_dw matches 3.. run scoreboard players set @s zx.pl_arm 1
+
 execute if entity @e[tag=zx.pl_lock,limit=1] run function fallendream:equipment/staff/polarized_light/tick_go
 
 # ③ 被锁定的生物获得缓慢(基础: Ⅱ, 2 秒; 超限: **Ⅲ**, 1 秒 —— 0.5 秒一次的节奏,

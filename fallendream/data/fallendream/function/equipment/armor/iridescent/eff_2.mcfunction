@@ -1,5 +1,5 @@
 # ============================================================
-# 效果二: 施加者基础攻击力 ×2 的**无来源真实伤害**
+# 效果二: 施加者基础攻击力 ×2 的**无来源真实伤害**, 打两次
 # ------------------------------------------------------------
 # 【执行者】被打中的那只生物
 # 【数值从哪来】hurt 第 ③ 步已经算好并转成纯数字字符串, 存在
@@ -17,4 +17,8 @@
 
 data modify storage zx:work a.target set value "@s"
 data modify storage zx:work a.type set value "fallendream:true_damage"
+# 用户 2026-12-02 定稿: 效果二改为「受到**两次**」—— 同一发数值打两遍。
 function fallendream:internal/damage/go with storage zx:work a
+# 第二遍: 拷贝一份入参再打 —— 两次是两个独立伤害实例(不能合并成一次翻倍)。
+data modify storage zx:work a2 set from storage zx:work a
+function fallendream:internal/damage/go with storage zx:work a2

@@ -11,3 +11,5 @@
 
 tag @s remove zx.lethe
 attribute @s minecraft:movement_speed modifier remove fallendream:lethe_speed
+# 顺手收掉「残念」屏罩(摘下靴子时也得把眼那层紫黑撤了)
+function fallendream:equip/fx/lethe_shore/vig_off

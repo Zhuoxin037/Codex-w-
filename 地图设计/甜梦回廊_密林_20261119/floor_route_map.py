@@ -18,7 +18,7 @@ DIMS = ("sweetdream:floor_1_forest", "sweetdream:floor_2_trial")
 CELLS = range(25)
 KINDS = {"entry":"入口", "combat":"普通战斗", "elite":"精英战斗", "boss":"层主", "safe":"安全角落",
          "forge":"铸造坊", "merchant":"行商", "blackmarket":"黑市", "astrology":"占星室",
-         "gamble":"赌博房", "rental":"租借商人", "event":"随机事件"}
+         "gamble":"赌博房", "rental":"租借商人", "event":"随机事件", "item_room":"道具房"}
 EDGES = tuple((c,c+1) for c in CELLS if c%5!=4) + tuple((c,c+5) for c in range(20))
 STEP = 2.08
 ROOM_SIDE = 1.51

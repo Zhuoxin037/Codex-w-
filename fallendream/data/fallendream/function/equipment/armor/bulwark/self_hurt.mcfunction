@@ -1,1 +1,1 @@
-$damage @s $(v) fallendream:parallel_true_damage
+$damage @s $(v) fallendream:bulwark_self

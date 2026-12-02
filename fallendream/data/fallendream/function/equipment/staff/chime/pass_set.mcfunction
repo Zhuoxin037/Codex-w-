@@ -78,6 +78,14 @@ execute if score @s zx.ch_act matches 1 if data entity @s data.zx.ch{ol:1} as @a
 # ③ 给那颗球打"已触发"戳(每颗球对每颗水晶只触发一次; 同样用抬高的基准找它)
 $execute positioned ~ ~1.6 ~ as @e[tag=zx.ball,distance=..1.5,nbt={data:{u0:$(u0),u1:$(u1),u2:$(u2),u3:$(u3)}},tag=!zx.ch_pass] run tag @s add zx.ch_pass
 
+# ③.5 「白昼梦」名单: 基版 = 水晶 3 格内**最近 2 个**, 超限 = 本次全部受击者(含释放者 3 格内那批)
+#   ★ 在**水晶处**冻结成 zx.ch_d(pass_go 是在 "as 释放者" 的链上跑的, 那里不能写 distance);
+#     挂标签本身在 pass_go 里做 —— 那一层 @s 才是"施加白昼梦的玩家"(tag/mark 要靠它攒回光)。
+#   ★ 基准 = 水晶本身(与 ② 圈人同一口径), 不抬 1.6 —— 人和怪都站在地上。
+tag @e[tag=zx.ch_d] remove zx.ch_d
+execute if score @s zx.ch_act matches 1 unless data entity @s data.zx.ch{ol:1} run tag @e[scores={zx.ch_p=1},sort=nearest,limit=2] add zx.ch_d
+execute if score @s zx.ch_act matches 1 if data entity @s data.zx.ch{ol:1} run tag @e[scores={zx.ch_p=1}] add zx.ch_d
+
 # ④ 反查释放者, 交给他结算(执行者=玩家 -> 归属正确)
 #   ★ 门控 = "本刻戳" —— 只有"正好这一下"才结算, 不是"标签还挂着"就一直结算。
 $data modify storage zx:work ub set value {u0:$(u0),u1:$(u1),u2:$(u2),u3:$(u3)}
@@ -91,4 +99,6 @@ execute if score @s zx.ch_act matches 1 run playsound minecraft:block.amethyst_b
 
 # ⑥ 收尾: 摘掉本轮的目标标签 —— 让 ch_p 的生命周期只有"本刻"(圈 -> 用 -> 摘),
 #   下一次触发从空开始; 也不会在水晶消失后把标签留在生物身上。
+#   zx.ch_d(白昼梦名单)同理: 即便 pass_go 没跑成(释放者离线)也不能留。
 execute if score @s zx.ch_act matches 1 run scoreboard players set @e[scores={zx.ch_p=1}] zx.ch_p 0
+tag @e[tag=zx.ch_d] remove zx.ch_d

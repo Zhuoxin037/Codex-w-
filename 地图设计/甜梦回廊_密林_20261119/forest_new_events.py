@@ -62,6 +62,8 @@ def stage(world):
         scene = Build(relative=True)
         SCENES[name](scene)
         write(data/f"fallendream/function/rogue/detail/event_{i}.mcfunction", "\n".join(scene.lines))
+        write(data/f"fallendream/function/rogue/shell/event_{i}.mcfunction",
+              f"function {PACK}shell/event_{i-9}")
 
     ev("clothesline", *caption("晾衣绳", "两棵树之间拉着一根晾衣绳。水顺着绳子往下滴，外套摸起来却是干的。"),
        option(20,"穿上外套","下场战斗获得 4 点吸收"), option(21,"解下银扣","获得 2 梦屑"))

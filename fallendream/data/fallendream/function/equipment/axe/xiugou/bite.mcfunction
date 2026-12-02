@@ -9,8 +9,24 @@
 # ============================================================
 execute unless entity @e[type=!#fallendream:no_damage,distance=0.1..3,sort=nearest,limit=1] run return 0
 
-data modify storage zx:work xg set value {dmg:0,u0:0,u1:0,u2:0,u3:0}
+# ---- 目标指纹：marker 自己记"上一口咬的是谁"（和 ol_bite 同一套，UUID[3] + UUID[0]）----
+#   ★ 为什么要记：2026-11-27 文案改了口径 —— 「首次咬中的猎物附加噬心，之后若**再次咬中
+#     这只猎物**且它仍带噬心才改真伤」。所以"是不是同一只犬的同一只猎物"必须由犬自己记，
+#     不能只看目标身上有没有噬心（那样任何带噬心的生物第一口就是真伤，是错的）。
+scoreboard players add @s zx.xg_tg 0
+scoreboard players add @s zx.xg_th 0
+scoreboard players set #xg_tg zx.meta 0
+scoreboard players set #xg_th zx.meta 0
+execute store result score #xg_tg zx.meta run data get entity @e[type=!#fallendream:no_damage,distance=0.1..3,sort=nearest,limit=1] UUID[3]
+execute store result score #xg_th zx.meta run data get entity @e[type=!#fallendream:no_damage,distance=0.1..3,sort=nearest,limit=1] UUID[0]
+scoreboard players set #xg_same zx.meta 0
+execute if score @s zx.xg_tg = #xg_tg zx.meta if score @s zx.xg_th = #xg_th zx.meta run scoreboard players set #xg_same zx.meta 1
+scoreboard players operation @s zx.xg_tg = #xg_tg zx.meta
+scoreboard players operation @s zx.xg_th = #xg_th zx.meta
+
+data modify storage zx:work xg set value {dmg:0,same:0,u0:0,u1:0,u2:0,u3:0}
 data modify storage zx:work xg.dmg set from entity @s data.zx.dmg
+execute store result storage zx:work xg.same int 1 run scoreboard players get #xg_same zx.meta
 data modify storage zx:work xg.s2_b_dmg set value {n:0,d:1}
 data modify storage zx:work xg.s2_b_dmg set from entity @s data.zx.s2_b_dmg
 data modify storage zx:work xg.u0 set from entity @s data.zx.u[0]

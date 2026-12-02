@@ -434,10 +434,29 @@ TAGS.update({
     'wound_stack': ['max_hp', 'flat'],
     'stance': ['buff', 'max_hp'],
     'refrain': ['summon'],
-    'long_wish': ['formation', 'field', 'consume', 'apply', 'max_mana'],
+    'long_wish': ['liuhuo', 'yehuo', 'shixin', 'yuanhai', 'dream', 'formation', 'field', 'consume', 'apply', 'max_mana'],
     'skyfire': ['base_atk', 'max_mana', 'apply', 'liuhuo'],
     'long_blessing': ['max_mana', 'max_hp', 'heal', 'buff', 'cur_mana'],
     'purge_fire': ['max_mana', 'max_hp', 'heal', 'consume', 'liuhuo', 'yehuo', 'base_atk', 'buff'],
     'frost_step': ['max_mana', 'slow', 'debuff'],
     'falling_deep': ['max_mana', 'field', 'formation', 'attract', 'slow', 'debuff'],
+})
+
+# 职业盔甲移植（2026-12-02）
+TAGS.update({
+    'bare_plate': ['max_mana'],
+    'blood_sugar': ['max_hp', 'heal'],
+    'empty_case': ['max_mana', 'buff'],
+    'ferry': ['max_mana', 'heal'],
+    'gold_band': ['max_hp', 'base_atk', 'max_mana'],
+    'inscription': ['max_mana'],
+    'link_thread': ['max_mana'],
+    'outcry': ['max_mana', 'debuff'],
+    'plain_crown': ['max_mana', 'max_hp', 'base_atk'],
+    'plentitude': ['max_mana'],
+    'quick_stride': ['max_mana', 'heal'],
+    'quiet_song': ['max_mana', 'heal'],
+    'return_sky': ['max_mana'],
+    'shared_fate': ['max_hp', 'max_mana', 'base_atk'],
+    'steadfast': ['max_mana', 'max_hp', 'heal'],
 })

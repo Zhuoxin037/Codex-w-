@@ -19,4 +19,4 @@ execute if score @s zx.it_sum matches ..49999 run return 0
 scoreboard players remove @s zx.it_sum 50000
 
 scoreboard players set #thp_v zx.meta 2
-function fallendream:lib/thp/add
+function fallendream:lib/thp/add_timed {seconds:10}

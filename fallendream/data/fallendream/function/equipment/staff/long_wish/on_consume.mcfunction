@@ -16,6 +16,12 @@ execute as @e[tag=zx.lw_cand,tag=zx.lw_prio,limit=1] run tag @s add zx.lw_dest
 execute unless entity @e[tag=zx.lw_dest,limit=1] as @e[tag=zx.lw_cand,sort=random,limit=1] run tag @s add zx.lw_dest
 execute if entity @e[tag=zx.lw_dest,limit=1] run function fallendream:equipment/staff/long_wish/lw_transfer
 execute unless entity @e[tag=zx.lw_dest,limit=1] run function fallendream:equipment/staff/long_wish/lw_damage
+# 用户 2026-12-02 定稿追加: 之后使领域内随机另一个有该标签的生物获得一个随机标签。
+# ★ 在 lw_transfer 之后取, 并排除刚承接标签的 dest, 才是"另一个"。
+tag @e[tag=zx.lw_have] remove zx.lw_have
+$execute as @e[tag=zx.lw_active] at @s run tag @e[type=!#fallendream:no_damage,distance=..8,tag=zx.status.$(mark),tag=!zx.lw_cons,tag=!zx.lw_dest] add zx.lw_have
+execute as @e[tag=zx.lw_have,sort=random,limit=1] run function fallendream:equipment/staff/long_wish/lw_random
+tag @e[tag=zx.lw_have] remove zx.lw_have
 tag @e[tag=zx.lw_cons] remove zx.lw_cons
 tag @e[tag=zx.lw_active] remove zx.lw_active
 tag @e[tag=zx.lw_cand] remove zx.lw_cand

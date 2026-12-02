@@ -45,12 +45,16 @@ execute store result storage zx:work se.u2 int 1 run scoreboard players get @s m
 execute store result storage zx:work se.u3 int 1 run scoreboard players get @s manacore.u3
 
 # ④ 自己
+#   ★ #se_se = 0: 这一趟是施法者本人拍的, 击退不附「渊海」(文案只写"追奉者")
+scoreboard players set #se_se zx.meta 0
 tag @s add zx.se_c
 execute at @s run function fallendream:equipment/staff/surge_ebb/aoe with storage zx:work se
 
 # ⑤ 自己的追奉者（先按 UUID 打上 zx.se_m，别人的追奉者不会进来）
+scoreboard players set #se_se zx.meta 1
 function fallendream:equipment/staff/surge_ebb/mark_mine with storage zx:work se
 execute at @s as @e[tag=zx.se_m,distance=0..] at @s run function fallendream:equipment/staff/surge_ebb/aoe with storage zx:work se
 tag @e[tag=zx.se_m,distance=0..] remove zx.se_m
+scoreboard players set #se_se zx.meta 0
 
 tag @s remove zx.se_c

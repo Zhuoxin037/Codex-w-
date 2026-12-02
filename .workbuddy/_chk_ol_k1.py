@@ -114,16 +114,24 @@ if rad != {"1.05"}:
     bad.append("tidemark/ol_area: 打人半径/打标记半径不是同一个 1.05(实际 %s)" % sorted(rad))
 
 # ---- 灰度: "已在烧"必须在主伤之前判 ----
+#   ★ 2026-11-27 联动稿: ⑧ 的主伤按"带不带流火"拆成**两组**各打一次(带流火的那组吃
+#     ⑤.2 的 independent_multiplier:1.1), 所以主伤的选择器不再是 `@e[tag=zx.gs_hit,
+#     distance=0..]` 单发, 而是 `...,tag=!zx.status.liuhuo]` / `...,tag=zx.status.liuhuo]`
+#     两发。判据改成"第一处主伤调用的行号", 不再匹配死板的完整选择器串。
 go = texts.get("equipment/sword/grayscale/overlimit.mcfunction", "")
 i_mark = go.find("ol_mark_burn")
-i_dmg = go.find('target:"@e[tag=zx.gs_hit,distance=0..]"')
+i_dmg = go.find('tag=!zx.status.liuhuo]"')
 if i_mark < 0 or i_dmg < 0 or i_mark > i_dmg:
     bad.append("grayscale/overlimit: ol_mark_burn 没有排在主伤之前(主伤后再判 => 所有人都算'已在烧')")
 if "max_mana_mul:0.1" not in go or "max_mana_mul:0.08" not in go:
     bad.append("grayscale/overlimit: 主伤 0.1 / 真伤 0.08 两条 max_mana_mul 不全")
-if go.count("function manacore:api/damage/calc") != 2:
-    bad.append("grayscale/overlimit: 必须两次 calc(主伤 + 真伤各一次), 实际 %d 次"
+#   ★ 三次 calc = 主伤(基准) / 主伤(带流火 +10%) / 真伤。三者必须各自独立算, 不许拿
+#     同一个 r.damage 去乘 —— 合成 2 次就说明又退回"真伤吃主伤乘区"或"流火没加成"。
+if go.count("function manacore:api/damage/calc") != 3:
+    bad.append("grayscale/overlimit: 必须三次 calc(主伤 / 带流火主伤 / 真伤各一次), 实际 %d 次"
                % go.count("function manacore:api/damage/calc"))
+if "independent_multiplier:1.1" not in go:
+    bad.append("grayscale/overlimit: 带流火那档的 +10%(independent_multiplier:1.1)没落地")
 
 # ---- 灰度 tags: cur_mana -> max_mana 必须在 append overlimit 之前 ----
 ag = texts.get("station/api/apply_go.mcfunction", "")

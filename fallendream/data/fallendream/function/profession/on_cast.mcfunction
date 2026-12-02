@@ -11,6 +11,7 @@ scoreboard players set @s zx.j_sor_t -1
 execute if score @s zx.job matches 1 if items entity @s weapon.offhand *[custom_data~{zx:["grimoire"]}] if score @s zx.j_orb matches 1.. run function fallendream:profession/mage/book
 execute if score @s zx.j_sorrow matches 1.. run function fallendream:profession/mage/sorrow_cast
 function fallendream:profession/singer/cast
+execute if score @s zx.job matches 1 if items entity @s armor.chest *[custom_data~{zx:["empty_case"]}] run execute if score @s zx.b22_empty matches 1 run scoreboard players add @s zx.b22_pending 1
 data modify storage manacore:out r set from storage zx:work j_cast_stack[-1].out
 data modify storage manacore:in arg set from storage zx:work j_cast_stack[-1].in
 data modify storage zx:data self set from storage zx:work j_cast_stack[-1].self

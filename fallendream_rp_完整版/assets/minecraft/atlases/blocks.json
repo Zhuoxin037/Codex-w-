@@ -9,6 +9,14 @@
       "type": "directory",
       "source": "blueprint",
       "prefix": "blueprint/"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/spider/spider"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/spider_eyes"
     }
   ]
 }

@@ -80,3 +80,6 @@ execute as @e[tag=zx.gp_tgt,distance=0..] run function fallendream:equipment/sta
 # ⑨ 表现
 execute at @s run particle minecraft:witch ~ ~1 ~ 2.0 0.6 2.0 0.1 30 normal
 execute at @s run playsound minecraft:entity.spider.ambient player @a ~ ~ ~ 0.8 0.7
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/gu_poison/fang

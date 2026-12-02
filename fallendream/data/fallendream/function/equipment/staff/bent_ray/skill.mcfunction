@@ -87,6 +87,8 @@ execute if score @s zx.br_ol matches 1 run function fallendream:equipment/staff/
 tag @e[tag=zx.br_cur,distance=0..] remove zx.br_cur
 tag @e[tag=zx.br_used,distance=0..] remove zx.br_used
 tag @e[tag=zx.br_next,distance=0..] remove zx.br_next
+tag @e[tag=zx.br_fire,distance=0..] remove zx.br_fire
+tag @e[tag=zx.br_nfire,distance=0..] remove zx.br_nfire
 
 # ⑨ 表现
 playsound minecraft:block.amethyst_block.resonate player @a ~ ~ ~ 1.0 1.4

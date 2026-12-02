@@ -13,7 +13,7 @@ execute if score #s2_sky_ol zx.meta matches 1 run return run function fallendrea
 execute unless score @s zx.s2_sky_end > #now manacore.meta run return 0
 execute unless score @s zx.j_orb matches 1.. run return 0
 function fallendream:equipment/armor/eagle_hat/orb_before
-scoreboard players remove @s zx.j_orb 1
+function fallendream:batch22/mage/spend_one
 function fallendream:equipment/armor/eagle_hat/orb_after
 scoreboard players set @s zx.s2_sky_end 0
 scoreboard players set @s zx.s2_sky_full 0

@@ -14,6 +14,9 @@
 
 # 清上一轮(或别人残留)的本轮标记
 tag @e[tag=zx.rb_hit,distance=0..] remove zx.rb_hit
+# 【文案(2026-11-27)】消耗 3 层及以上时, 第一段命中后要给受击者挂「流火」——
+#   这里先把"这一刀打到过谁"攒起来, 由 cast 决定挂给最近一个(原版)还是全部(超限)。
+tag @e[tag=zx.rb_v,distance=0..] remove zx.rb_v
 
 # 3 个采样点(沿朝向, 俯仰归零避免打到脚前)
 execute unless data storage zx:work rba.s2_b_damage run data modify storage zx:work rba.s2_b_damage set value {n:0,d:1}

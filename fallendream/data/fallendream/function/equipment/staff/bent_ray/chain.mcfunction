@@ -78,6 +78,19 @@ scoreboard players set #br_lay zx.meta 0
 execute if score @s zx.br_ol matches 1 store result score #br_lay zx.meta run scoreboard players get @e[tag=zx.br_next,distance=0..,limit=1] zx.br_gn
 execute if score #br_lay zx.meta matches 1.. run function fallendream:equipment/staff/bent_ray/ol_side_n
 
+# ⑧.6 ★ 火种传递: 前一目标带「流火」/「夜火」-> 这次跳转命中的也附上同名标签 ★
+#   基础: 只认「流火」("若前一目标带有「流火」，则使这次跳转命中的目标也附加「流火」")
+#   超限: 流火->流火 / 夜火->夜火("带有「流火」或「夜火」…也附加「流火」或「夜火」")
+#   ★ "前一目标" = 本段打中的 zx.br_cur; "跳转命中的目标" = ⑧ 刚选出的 zx.br_next。
+#   ★ 必须排在 ⑩ 换目标之前 —— 之后再判 cur 就变成"下一棒"了。
+#   ★ 先打临时标签再挂: 挂标记要走 tag/mark(受管词表), 选择器不能直接当它的 target 用。
+tag @e[tag=zx.br_fire] remove zx.br_fire
+tag @e[tag=zx.br_nfire] remove zx.br_nfire
+execute if entity @e[tag=zx.br_cur,distance=0..,limit=1,tag=zx.status.liuhuo] run tag @e[tag=zx.br_next,distance=0..] add zx.br_fire
+execute if score @s zx.br_ol matches 1 if entity @e[tag=zx.br_cur,distance=0..,limit=1,tag=zx.status.yehuo] run tag @e[tag=zx.br_next,distance=0..] add zx.br_nfire
+execute if entity @e[tag=zx.br_next,distance=0..,limit=1,tag=zx.br_fire] at @e[tag=zx.br_next,distance=0..,limit=1] run function fallendream:tag/mark {target:"@e[tag=zx.br_next,distance=0..,limit=1]",mark:"liuhuo"}
+execute if entity @e[tag=zx.br_next,distance=0..,limit=1,tag=zx.br_nfire] at @e[tag=zx.br_next,distance=0..,limit=1] run function fallendream:tag/mark {target:"@e[tag=zx.br_next,distance=0..,limit=1]",mark:"yehuo"}
+
 # ⑨ 消除它的「折光」(原文"并消除其「折光」")
 execute as @e[tag=zx.br_next,distance=0..,limit=1] at @s run function fallendream:equipment/staff/bent_ray/take_zg
 

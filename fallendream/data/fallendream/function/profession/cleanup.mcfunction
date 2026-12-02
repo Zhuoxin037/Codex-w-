@@ -1,3 +1,4 @@
+function fallendream:batch22/link_thread/clear
 function fallendream:profession/mage/resistance_end
 execute if score @s zx.job matches 1 if score @s zx.j_reborn matches 1.. run effect clear @s minecraft:absorption
 function fallendream:profession/cleanup_owned
@@ -42,3 +43,34 @@ scoreboard players set @s zx.j_sor_t -1
 scoreboard players set @s zx.j_hd_book 0
 scoreboard players set @s zx.j_hd_sor 0
 function fallendream:batch21/cleanup
+
+execute if entity @s[tag=zx.b22_gold_band] run function fallendream:batch22/gold_band/off
+
+execute if entity @s[tag=zx.b22_blood_sugar] run function fallendream:batch22/blood_sugar/off
+
+execute if entity @s[tag=zx.b22_steadfast] run function fallendream:batch22/steadfast/off
+
+function fallendream:batch22/empty_case/clear
+
+function fallendream:batch22/return_sky/clear
+
+function fallendream:batch22/quick_stride/clear
+
+function fallendream:batch22/plentitude/clear
+
+function fallendream:batch22/inscription/clear
+
+execute if entity @s[tag=zx.b22_fate] run function fallendream:batch22/shared_fate/off
+
+
+function fallendream:batch22/steadfast/clear
+
+scoreboard players reset @s zx.b22_stridecd
+
+scoreboard players reset @s zx.b22_empty_cd
+
+scoreboard players reset @s zx.b22_res_end
+
+function fallendream:lib/uuid
+data modify storage zx:b22 player.uuid set from storage zx:data self.uuid
+function fallendream:batch22/forget with storage zx:b22 player

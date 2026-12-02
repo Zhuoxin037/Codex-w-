@@ -12,6 +12,8 @@ function fallendream:internal/attack/api_skill
 
 # 本轮已打: 把球内的全部生物标上(第二次采样时就不会重复打)
 execute as @e[type=!#fallendream:no_damage,distance=..1.5] run tag @s add zx.rb_hit
+# 顺带记"这一刀打到过谁"(给「流火」用; 同一只被多个采样球覆盖也只算一个)
+tag @e[type=!#fallendream:no_damage,distance=..1.5] add zx.rb_v
 
 # 表现: 前方一道斩击碎光
 particle minecraft:enchanted_hit ~ ~1 ~ 1.0 0.8 1.0 0.05 8 normal

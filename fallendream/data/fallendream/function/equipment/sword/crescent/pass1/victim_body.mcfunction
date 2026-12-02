@@ -6,7 +6,11 @@
 # 【伤害口径】基础攻击力 ×2 -> attack_mul 通道。
 # ============================================================
 
+# 原版 ×2 / 超限 ×3(2026-12-02)
+scoreboard players set #crs_am zx.meta 2
+execute if score @s zx.cr_ol matches 1 run scoreboard players set #crs_am zx.meta 3
 data modify storage manacore:in arg set value {uuid:"",attack_mul:2.0}
+execute store result storage manacore:in arg.attack_mul double 1.0 run scoreboard players get #crs_am zx.meta
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
 

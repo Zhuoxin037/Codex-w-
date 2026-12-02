@@ -52,7 +52,7 @@ data modify storage manacore:in arg set value {uuid:"",value:799.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute if data storage manacore:out r{success:0b} run scoreboard players set @s zx.bd_paid 0
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 「爆裂黎明」无法启爆（需要 799）","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ②.5 记下"这一发付过账" + 走主力口径(**写在射手身上**, 坑 141: 箭上的标签靠不住)

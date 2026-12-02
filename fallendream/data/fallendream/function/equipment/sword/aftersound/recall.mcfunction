@@ -19,7 +19,17 @@ scoreboard players set #j_duet_refund zx.meta 0
 scoreboard players operation #j_duet_refund zx.meta = @s zx.j_duet_n
 
 scoreboard players add @a[tag=zx.ub,limit=1] zx.as_n 1
+scoreboard players add @a[tag=zx.ub,limit=1] zx.as_rec 1
 
+data modify storage zx:b22 depart set from entity @s Pos
+execute if data entity @s data.depart run data modify storage zx:b22 depart set from entity @s data.depart
+execute as @a[tag=zx.ub,scores={zx.job=3},limit=1] if items entity @s armor.chest *[custom_data~{zx:["inscription"]}] run function fallendream:batch22/inscription/before
 execute at @a[tag=zx.ub,limit=1] as @a[distance=..3] run function fallendream:equipment/sword/aftersound/refund80
+data modify storage zx:work ub set from entity @s data
+function fallendream:lib/u_by
+execute as @a[tag=zx.ub,scores={zx.job=3},limit=1] if items entity @s armor.legs *[custom_data~{zx:["quiet_song"]}] at @s run function fallendream:batch22/quiet_song/refund
+data modify storage zx:work ub set from entity @s data
+function fallendream:lib/u_by
+execute as @a[tag=zx.ub,scores={zx.job=3},limit=1] if items entity @s armor.chest *[custom_data~{zx:["inscription"]}] run function fallendream:batch22/inscription/after
 execute at @s run particle minecraft:end_rod ~ ~1 ~ 0.3 0.4 0.3 0.06 10 normal
 kill @s

@@ -20,4 +20,4 @@ scoreboard players operation #thp_v zx.meta = #max_hp zx.meta
 scoreboard players operation #thp_v zx.meta /= #1000 zx.meta
 scoreboard players operation #thp_v zx.meta *= #20 zx.meta
 scoreboard players operation #thp_v zx.meta /= #100 zx.meta
-function fallendream:lib/thp/add
+function fallendream:lib/thp/add_timed {seconds:10}

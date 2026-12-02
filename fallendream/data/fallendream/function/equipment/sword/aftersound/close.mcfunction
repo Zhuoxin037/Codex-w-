@@ -7,3 +7,8 @@
 
 scoreboard players set @s zx.as_win 0
 scoreboard players set @s zx.as_on 0
+
+# 超限: 期间累计收回 ≥5 只 -> 收尾再召唤一个术阵, 本技能冷却 -8 秒
+execute if score @s zx.as_ol matches 1 if score @s zx.as_rec matches 5.. run function fallendream:equipment/sword/aftersound/form5
+execute if score @s zx.as_ol matches 1 if score @s zx.as_rec matches 5.. run function fallendream:equipment/sword/aftersound/cd_minus8
+execute if score @s zx.as_ol matches 1 if score @s zx.as_rec matches 5.. run scoreboard players set @s zx.as_rec 0

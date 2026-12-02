@@ -9,8 +9,8 @@
 
 function fallendream:lib/max_health_score
 
-# 千分比倍率 = 80 × X（0.08 × X）
-scoreboard players set #li_m zx.meta 80
+# 千分比倍率 = 60 × X（0.06 × X）
+scoreboard players set #li_m zx.meta 60
 scoreboard players operation #li_m zx.meta *= @s zx.li_x
 
 scoreboard players operation #mp_src zx.meta = #max_hp zx.meta

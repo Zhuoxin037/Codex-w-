@@ -55,7 +55,7 @@ function fallendream:lib/mana/pay
 # ③ 魔力不足 -> 这一发什么都不做(清掉旧数据, 免得命中时读到上一发)
 execute if data storage manacore:out r{success:0b} run data modify storage zx:work be.uuid set from storage zx:data self.uuid
 execute if data storage manacore:out r{success:0b} run function fallendream:equipment/bow/bone_erode/clear with storage zx:work be
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭没有蚀骨效果","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ④ 把这一发的数据记在射手名下, 再写进这一箭自己身上(逐箭快照)

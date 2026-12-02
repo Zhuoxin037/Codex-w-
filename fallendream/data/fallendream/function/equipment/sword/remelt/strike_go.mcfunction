@@ -8,10 +8,11 @@
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return 0
 
-data modify storage manacore:in arg set value {uuid:"",attack_mul:2.0}
+data modify storage manacore:in arg set value {uuid:"",attack_mul:3.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/damage/calc
-data modify storage zx:in arg set value {target:"@e[tag=zx.rm_y]",read:"manacore"}
+#   ★ uncapped: 与平A同刻结算, 不加会被原版 0.5 秒受伤无敌帧整段吃掉(静默无日志)
+data modify storage zx:in arg set value {target:"@e[tag=zx.rm_y]",read:"manacore",uncapped:1b}
 function fallendream:internal/attack/api_skill
 
 # 护甲值归 0, 持续 10 秒(由 second 倒计时收回)

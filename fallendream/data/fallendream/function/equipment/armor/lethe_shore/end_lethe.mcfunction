@@ -30,6 +30,8 @@
 # ① 解除状态(摘标签 -> 速度 modifier 跟着走)
 tag @s remove zx.lethe
 attribute @s minecraft:movement_speed modifier remove fallendream:lethe_speed
+# ①.5 收掉「残念」屏罩(排在爆发之前, 别让收尾黑边盖住解除爆发)
+function fallendream:equip/fx/lethe_shore/vig_off
 
 # ② 圈"3 格内随机 6 个活体"(当场冻结成标签)
 tag @e[tag=zx.lt_hit] remove zx.lt_hit
@@ -82,3 +84,6 @@ tag @e[tag=zx.lt_hit] remove zx.lt_hit
 particle minecraft:soul ~ ~1 ~ 1.6 0.6 1.6 0.03 30 normal
 particle minecraft:squid_ink ~ ~0.3 ~ 1.6 0.3 1.6 0.01 14 normal
 playsound minecraft:block.soul_soil.break player @a ~ ~ ~ 0.8 0.6
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/lethe_shore/burst

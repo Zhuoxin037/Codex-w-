@@ -29,6 +29,8 @@ data modify storage zx:config wchan set value {}
 # ---- 剑 ----
 # 流光: 以基础攻击力结算(×2 / ×4)
 data modify storage zx:config wchan.liuguang set value {mm:0b,atk:1b,oth:0b}
+# 拾星: 星点自毁 = 最大魔力值 ×0.02
+data modify storage zx:config wchan.star_pick set value {mm:1b,atk:0b,oth:0b}
 # 横刀: 最大魔力 ×0.08
 data modify storage zx:config wchan.hengdao set value {mm:1b,atk:0b,oth:0b}
 # 引梦镰: 最大魔力 ×0.05 / ×0.2
@@ -386,3 +388,8 @@ data modify storage zx:config wchan.ablation set value {mm:1b,atk:0b,oth:0b}
 data modify storage zx:config wchan.pierce set value {mm:1b,atk:0b,oth:0b}
 data modify storage zx:config wchan.long_wish set value {mm:1b,atk:0b,oth:0b}
 data modify storage zx:config wchan.skyfire set value {mm:1b,atk:1b,oth:0b}
+
+# 交响（2026-11-27）：普攻本体 = 最大魔力值 ×0.01 / ×0.06 / ×0.08 / ×0.088（按演奏档位）
+#   与溅射 ×0.03 —— 全部走最大魔力值通道。主动技能本身不造成伤害。
+data modify storage zx:config wchan.symphony set value {mm:1b,atk:0b,oth:0b}
+data modify storage zx:config wchan.aurora_dream set value {mm:1b,atk:0b,oth:0b}

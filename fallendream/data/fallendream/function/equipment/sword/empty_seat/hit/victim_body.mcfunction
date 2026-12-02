@@ -3,6 +3,9 @@ $execute unless entity $(vx_uuid) run return 0
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return 0
 
+# 超限分档(2026-12-02): 每位 4 → 10 点, 且吃「清阵窗」攒下的 zx.vd_add
+function fallendream:equipment/sword/empty_seat/is_ol
+
 # ---- 空位数 ----
 data modify storage manacore:in arg set value {uuid:""}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
@@ -15,10 +18,13 @@ scoreboard players operation #es_e zx.meta = #es_lim zx.meta
 scoreboard players operation #es_e zx.meta -= #es_c zx.meta
 execute if score #es_e zx.meta matches ..0 run return 0
 
-# 伤害 = 4 × 空位（×2 两次）
+# 伤害 = 每位 4 点(原版) / 10 点(超限, 再加 zx.vd_add) × 空位
+scoreboard players set #es_base zx.meta 4
+execute if score #es_ol zx.meta matches 1 run scoreboard players set #es_base zx.meta 10
+execute if score #es_ol zx.meta matches 1 run scoreboard players operation #es_base zx.meta += @s zx.vd_add
 scoreboard players set #es_d zx.meta 0
 scoreboard players operation #es_d zx.meta = #es_e zx.meta
-scoreboard players operation #es_d zx.meta *= #4 zx.meta
+scoreboard players operation #es_d zx.meta *= #es_base zx.meta
 
 $data modify storage zx:work a set value {fixed:1b,target:"$(vx_uuid)",type:"minecraft:player_attack"}
 data modify storage zx:work a.num set value 0.0

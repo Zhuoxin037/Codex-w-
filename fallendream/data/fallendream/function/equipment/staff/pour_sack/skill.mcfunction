@@ -93,6 +93,11 @@ execute as @e[tag=zx.ps_tgt,limit=1] at @s run function fallendream:equipment/st
 # ⑪ 消耗 ≥120 → 溅射（基础：2 格内一半 / 超限：5 格内相等，见 splash）
 execute if score #ps_c zx.meta matches 120.. at @e[tag=zx.ps_tgt,limit=1] run function fallendream:equipment/staff/pour_sack/splash
 
+# ⑪.5 「噬心」（2026-11-27 联动稿）：本次消耗不低于 120 时，钉子命中的生物附「噬心」。
+#   ★ 执行者必须留在这层的玩家身上 —— tag/mark 只在 @s 是玩家时给施加者记「回光」；
+#     写成 `as @e[...] run tag/mark` 会把施加者换成目标, 回光永远攒不到。
+execute if score #ps_c zx.meta matches 120.. run function fallendream:tag/mark {target:"@e[tag=zx.ps_tgt,limit=1]",mark:"shixin"}
+
 # ⑫ ★ 超限专属：8 秒「固定伤害追伤」窗口 ★
 #   原文："之后自身对生物造成固定伤害时都会额外对其造成相当于本次转化伤害的固定伤害，持续 8 秒。"
 #   【怎么落地】own 的固定伤害全都走 lib/num/plain -> internal/damage/with_from（带 fixed:1b），

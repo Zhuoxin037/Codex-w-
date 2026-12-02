@@ -53,6 +53,15 @@ data modify storage zx:work gso.dmg set from storage manacore:out r.damage
 data modify storage zx:work gso.s2_b_dmg set value {n:0,d:1}
 data modify storage zx:work gso.s2_b_dmg set from storage manacore:out r.s2_b_damage
 
+# ⑤.2 「流火」目标这一次主伤 +10%（2026-11-27 联动稿；超限原文同样有这一句）
+#   ★ 只作用在**主伤**上 —— ⑤.5 的真伤是"已燃烧者额外吃一发"，独立一笔，不吃这 10%。
+data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.1,independent_multiplier:1.1}
+data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
+function manacore:api/damage/calc
+data modify storage zx:work gso.dmg_lh set from storage manacore:out r.damage
+data modify storage zx:work gso.s2_b_lh set value {n:0,d:1}
+data modify storage zx:work gso.s2_b_lh set from storage manacore:out r.s2_b_damage
+
 # ⑤.5 真伤: 最大魔力 ×0.08(独立算一次, 不继承主伤的任何乘区)
 data modify storage manacore:in arg set value {uuid:"",max_mana_mul:0.08}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
@@ -67,12 +76,18 @@ tag @e[tag=zx.gs_burn,distance=0..] remove zx.gs_burn
 execute at @s run tag @e[type=!#fallendream:no_damage,distance=..5] add zx.gs_hit
 execute as @e[tag=zx.gs_hit] at @s run function fallendream:equipment/sword/grayscale/ol_mark_burn
 
-# ⑦ 主伤打出去
-data modify storage zx:in arg set value {target:"@e[tag=zx.gs_hit,distance=0..]",damage:0.0}
+# ⑦ 主伤打出去 —— 按带不带「流火」分两组(带的那组吃 ⑤.2 的 +10%)
+data modify storage zx:in arg set value {target:"@e[tag=zx.gs_hit,distance=0..,tag=!zx.status.liuhuo]",damage:0.0}
 data modify storage zx:in arg.damage set from storage zx:work gso.dmg
 data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
 data modify storage zx:in arg.s2_b_damage set from storage zx:work gso.s2_b_dmg
-execute at @s run function fallendream:internal/attack/api_skill
+execute at @s if entity @e[tag=zx.gs_hit,distance=0..,tag=!zx.status.liuhuo] run function fallendream:internal/attack/api_skill
+
+data modify storage zx:in arg set value {target:"@e[tag=zx.gs_hit,distance=0..,tag=zx.status.liuhuo]",damage:0.0}
+data modify storage zx:in arg.damage set from storage zx:work gso.dmg_lh
+data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
+data modify storage zx:in arg.s2_b_damage set from storage zx:work gso.s2_b_lh
+execute at @s if entity @e[tag=zx.gs_hit,distance=0..,tag=zx.status.liuhuo] run function fallendream:internal/attack/api_skill
 
 # ⑧ 已燃烧的那批: 额外一发真伤
 data modify storage zx:in arg set value {target:"@e[tag=zx.gs_burn,distance=0..]",damage:0.0,type:"fallendream:true_damage"}

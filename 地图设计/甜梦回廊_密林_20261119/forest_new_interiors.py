@@ -184,22 +184,29 @@ def merchant(b, dark=False):
         b.box((-8,5,-10),(-3,5,-10),"polished_blackstone_brick_slab[type=bottom]")
         b.box((3,5,-10),(8,5,-10),"polished_blackstone_brick_slab[type=bottom]")
         return
+    # 2026-11-30：橙黄条纹遮阳棚换成「梦中货栈」——暗木柜台、长短不齐的紫蓝布条、
+    # 台面上的灯。这是行商房最显眼的一处，之前太像地摊。
     for lo,hi in ((-8,-2),(2,7)):
-        b.box((lo,0,-10),(hi,0,-5),"spruce_planks")
+        b.box((lo,0,-10),(hi,0,-5),"dark_oak_planks")
         b.box((lo,1,-10),(hi,1,-10),"barrel[facing=south]")
-        b.box((lo,2,-10),(hi,2,-10),"spruce_slab[type=bottom]")
+        b.box((lo,2,-10),(hi,2,-10),"calcite")
         for x in (lo,hi):
-            b.box((x,1,-9),(x,4,-9),"stripped_spruce_log")
+            b.box((x,1,-9),(x,4,-9),"dark_oak_log[axis=y]")
+        b.box((lo,4,-9),(hi,4,-9),"dark_oak_log[axis=x]")
         for x in range(lo,hi+1):
-            tint="orange" if x%3==0 else "yellow"
-            for z,y in ((-10,5),(-9,5),(-8,5),(-7,4),(-6,4)):
-                b.set(x,y,z,f"{tint}_wool")
-            b.set(x,4,-5,"spruce_slab[type=top]")
+            if (x-lo)%2:
+                continue
+            cloth="purple_wool" if (x//2)%2 else "blue_wool"
+            b.set(x,3,-8,cloth)
+            if (x-lo)%4==0:
+                b.set(x,2,-8,cloth)
         b.set(lo,3,-10,"potted_fern")
         b.set(hi,3,-10,"lantern")
+        b.set(lo+2,3,-10,"decorated_pot")
+        b.set(hi-2,3,-10,"flower_pot")
     for x in (-4,-2,2):
-        b.set(x,0,-7,"smooth_sandstone")
-        b.set(x,0,-6,"polished_tuff")
+        b.set(x,0,-7,"calcite")
+        b.set(x,0,-6,"polished_blackstone")
     b.set(-7,1,-6,"decorated_pot")
     b.set(6,1,-6,"decorated_pot")
 

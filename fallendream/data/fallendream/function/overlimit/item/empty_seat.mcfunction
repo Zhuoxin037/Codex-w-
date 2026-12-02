@@ -1,0 +1,10 @@
+# ============================================================
+# fallendream:overlimit/item/empty_seat —— 给一块「超限·虚位」
+# ------------------------------------------------------------
+# 【custom_data】ol_empty_seat : 进度 advancement/overlimit/empty_seat 靠它认"右键用掉了哪块"。
+# 【底座】recovery_compass + custom_model_data 150(编号表见 assets/minecraft/items/recovery_compass.json)。
+# 【★ 2026-12-02 重建 ★】这 8 块在 11-20 的 99 件裁决里被整批删掉, 现按用户
+#   11-19 亲写手稿恢复; 描述正文 = 手稿原文, 未改一个字。
+# ============================================================
+
+give @s recovery_compass[max_stack_size=1,item_name={text:"超限·虚位",bold:true,color:white},custom_model_data={floats:[150.0f]},lore=[{"text":"✦ 超限石","color":"gold","bold":true,"italic":false},{"text":"","italic":false,"extra":[{"text":"适用于 ","color":"gray"},{"text":"虚位","color":"blue"},{"text":"   ·   ","color":"dark_gray"},{"text":"前置 ","color":"gray"},{"text":"尚未超限","color":"aqua"}]},{"text":" ","italic":false},{"text":"敲入后虚位更名为「超限·虚位」，基础属","color":"gray","italic":false},{"text":"性变为：","color":"gray","italic":false},{"text":" ","italic":false},{"text":"✦ 被动技能","color":"gray","bold":true,"italic":false},{"text":"每个空置的术阵位，使自身每次普通攻击","color":"gray","italic":false},{"text":"额外造成 10 点固定伤害。","color":"gray","italic":false},{"text":" ","italic":false},{"text":"✦ 主动技能","color":"gray","bold":true,"italic":false},{"text":"","italic":false,"extra":[{"text":"魔力 ","color":"gray"},{"text":"280","color":"aqua"},{"text":"   ·   ","color":"dark_gray"},{"text":"冷却 ","color":"gray"},{"text":"35 秒","color":"yellow"}]},{"text":"使用后清空自身全部术阵位，对前方 3 格","color":"gray","italic":false},{"text":"内的全部生物造成（8 × 清空的术阵位数）","color":"gray","italic":false},{"text":"点固定伤害，并使其获得 6 秒虚弱Ⅱ，之","color":"gray","italic":false},{"text":"后 8 秒内自身召唤术阵时术阵位都会被清","color":"gray","italic":false},{"text":"除，每清除一次则该武器的被动技能的数","color":"gray","italic":false},{"text":"值提升 6 点。结束后数值提升效果还将持","color":"gray","italic":false},{"text":"续保留 8 秒。","color":"gray","italic":false}],custom_data={zx:["ol_empty_seat"]},consumable={animation:"none",consume_seconds:0,has_consume_particles:false,sound:"block.bamboo_wood_button.click_off"}]

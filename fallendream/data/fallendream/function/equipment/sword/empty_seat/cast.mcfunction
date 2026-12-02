@@ -21,22 +21,29 @@ advancement revoke @s only fallendream:equipment/sword/empty_seat
 
 execute unless items entity @s weapon.mainhand *[minecraft:custom_data~{zx:["empty_seat"]}] unless items entity @s weapon.offhand *[minecraft:custom_data~{zx:["empty_seat"]}] run return 0
 
+# 超限分档(2026-12-02): #es_ol = 1 ⇒ 魔力 280 / 伤害 8× / 虚弱 6 秒 / 开 8 秒清阵窗
+function fallendream:equipment/sword/empty_seat/is_ol
+
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
 
-# ② 只读检查：冷却 + 魔力 220
+# ② 只读检查：冷却 + 魔力(原版 220 / 超限 280)
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:empty_seat",mana:220.0}
+execute if score #es_ol zx.meta matches 1 run data modify storage manacore:in arg.mana set value 280.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/skill/check
 execute if data storage manacore:out r{reason:"cooldown"} run tellraw @s [{"text":"虚位冷却中，还剩 ","color":"red"},{"nbt":"r.remaining","storage":"manacore:out"},{"text":" tick","color":"red"}]
-execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足（需要 220）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} unless score #es_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 220）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} if score #es_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 280）","color":"red"}]
 execute unless data storage manacore:out r{success:1b} run return fail
 
-# ③ 扣 220
+# ③ 扣蓝(原版 220 / 超限 280)
 data modify storage manacore:in arg set value {uuid:"",value:220.0}
+execute if score #es_ol zx.meta matches 1 run data modify storage manacore:in arg.value set value 280.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足（需要 220）","color":"red"}]
+execute if data storage manacore:out r{success:0b} unless score #es_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 220）","color":"red"}]
+execute if data storage manacore:out r{success:0b} if score #es_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足（需要 280）","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ④ 起冷却 35 秒
@@ -52,11 +59,12 @@ scoreboard players set #es_n zx.meta 0
 execute store result score #es_n zx.meta run data get storage manacore:out r.count
 execute if score #es_n zx.meta matches ..0 run scoreboard players set #es_n zx.meta 0
 
-# 伤害 = 6 × 占位数（×3 再 ×2，#6 没有单独常数）
+# 伤害 = 每位 6 点(原版) / 8 点(超限) × 占位数
+scoreboard players set #es_base zx.meta 6
+execute if score #es_ol zx.meta matches 1 run scoreboard players set #es_base zx.meta 8
 scoreboard players set #es_d zx.meta 0
 scoreboard players operation #es_d zx.meta = #es_n zx.meta
-scoreboard players operation #es_d zx.meta *= #3 zx.meta
-scoreboard players operation #es_d zx.meta *= #2 zx.meta
+scoreboard players operation #es_d zx.meta *= #es_base zx.meta
 
 # 拍施法者 UUID（dmg 在目标上下文跑，拿不到玩家）
 data modify storage zx:work es.u0 set from entity @s UUID[0]
@@ -76,8 +84,14 @@ execute if score #es_n zx.meta matches 1.. run data modify storage manacore:in a
 execute if score #es_n zx.meta matches 1.. run data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 execute if score #es_n zx.meta matches 1.. run function manacore:api/formation/clear
 
+# ⑧ 超限: 开 8 秒「清阵窗」—— 窗内每次召出术阵都会被清掉, 每清一次被动 +6,
+#    窗结束后这份加值再保留 8 秒(由 win_tick / hold_tick 驱动)。
+#    ★ 只在超限版开窗, 原版一个计分项都不碰。
+execute if score #es_ol zx.meta matches 1 run scoreboard players operation @s zx.vd_win = #now manacore.meta
+execute if score #es_ol zx.meta matches 1 run scoreboard players add @s zx.vd_win 160
+
 tag @e[tag=zx.es_hit] remove zx.es_hit
 
-# ⑧ 表现
+# ⑨ 表现
 execute if score #es_n zx.meta matches 1.. run playsound minecraft:block.beacon.deactivate player @a ~ ~ ~ 0.9 1.2
 execute if score #es_n zx.meta matches 1.. run particle minecraft:enchant ~ ~1 ~ 2.0 0.8 2.0 0.4 30 normal

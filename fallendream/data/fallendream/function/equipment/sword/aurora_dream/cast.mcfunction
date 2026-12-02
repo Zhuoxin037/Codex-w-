@@ -12,24 +12,32 @@
 # ⓪ 撤销自己的进度
 advancement revoke @s only fallendream:equipment/sword/aurora_dream
 
+# ⓪.5 超限分档(2026-12-02)
+function fallendream:equipment/sword/aurora_dream/is_ol
+
 # ① 拿 uuid
 function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
 
 # ② 只读检查: 冷却 + 魔力 600
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:aurora_dream",mana:600.0}
+execute if score #ad_ol zx.meta matches 1 run data modify storage manacore:in arg.mana set value 800.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/skill/check
 execute if data storage manacore:out r{reason:"cooldown"} run tellraw @s [{"text":"极光与幻梦冷却中, 还剩 ","color":"red"},{"nbt":"r.remaining","storage":"manacore:out"},{"text":" tick","color":"red"}]
-execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足(需要 600)","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} unless score #ad_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足(需要 600)","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} if score #ad_ol zx.meta matches 1 run tellraw @s [{"text":"魔力不足(需要 800)","color":"red"}]
 execute unless data storage manacore:out r{success:1b} run return fail
 
 # ③ 有目标吗? 没有就整个不放
-execute unless entity @e[type=!#fallendream:no_damage,distance=..6,tag=zx.status.dream] run tellraw @s [{"text":"附近没有附带「白昼梦」的生物","color":"red"}]
-execute unless entity @e[type=!#fallendream:no_damage,distance=..6,tag=zx.status.dream] run return fail
+execute if score #ad_ol zx.meta matches 0 unless entity @e[type=!#fallendream:no_damage,distance=..6,tag=zx.status.dream] run tellraw @s [{"text":"附近没有附带「白昼梦」的生物","color":"red"}]
+execute if score #ad_ol zx.meta matches 1 unless entity @e[type=!#fallendream:no_damage,distance=..8,tag=zx.status.dream] run tellraw @s [{"text":"附近没有附带「白昼梦」的生物","color":"red"}]
+execute if score #ad_ol zx.meta matches 0 unless entity @e[type=!#fallendream:no_damage,distance=..6,tag=zx.status.dream] run return fail
+execute if score #ad_ol zx.meta matches 1 unless entity @e[type=!#fallendream:no_damage,distance=..8,tag=zx.status.dream] run return fail
 
 # ④ 扣魔力 600
 data modify storage manacore:in arg set value {uuid:"",value:600.0}
+execute if score #ad_ol zx.meta matches 1 run data modify storage manacore:in arg.value set value 800.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足(需要 600)","color":"red"}]
@@ -37,13 +45,21 @@ execute if data storage manacore:out r{success:0b} run return fail
 
 # ⑤ 起冷却 180 秒
 data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:aurora_dream",cooldown_seconds:180.0,reduce:1b}
+execute if score #ad_ol zx.meta matches 1 run data modify storage manacore:in arg.cooldown_seconds set value 150.0
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 
 # ⑥ 时停 6 格内全部带「白昼梦」的生物, 240 tick = 12 秒
 #    ⚠️ 必须 at @s —— 只写 as 的话 distance 会相对服务器出生点算(风行/超载都栽过)。
-execute at @s run data modify storage zx:work fz set value {target:"@e[type=!#fallendream:no_damage,distance=..6,tag=zx.status.dream]",ticks:240}
+execute if score #ad_ol zx.meta matches 0 at @s run data modify storage zx:work fz set value {target:"@e[type=!#fallendream:no_damage,distance=..6,tag=zx.status.dream]",ticks:240}
+execute if score #ad_ol zx.meta matches 1 at @s run data modify storage zx:work fz set value {target:"@e[type=!#fallendream:no_damage,distance=..8,tag=zx.status.dream]",ticks:240}
 execute at @s run function fallendream:lib/timestop with storage zx:work fz
+
+# ⑥.5 超限: 开 12 秒计数窗 —— 窗内对同一只时停生物打满 3 次 -> 时停 +1 秒 + ×0.12 真伤
+#   zx.ad_on = 窗口到期刻; zx.ad_n = 本次已触发次数(上限 8)
+execute if score #ad_ol zx.meta matches 1 run scoreboard players operation @s zx.ad_on = #now manacore.meta
+execute if score #ad_ol zx.meta matches 1 run scoreboard players add @s zx.ad_on 240
+execute if score #ad_ol zx.meta matches 1 run scoreboard players set @s zx.ad_n 0
 
 # ⑦ 表现: 极光铺开(分层, 更大更华丽)
 execute at @s run particle minecraft:flash ~ ~1.2 ~ 0 0 0 0.0 1 normal

@@ -11,4 +11,6 @@ scoreboard players operation @e[tag=zx.nr_new,distance=0..,limit=1] zx.nr_due = 
 scoreboard players add @e[tag=zx.nr_new,distance=0..,limit=1] zx.nr_due 160
 scoreboard players add @s zx.nr_extra 0
 scoreboard players operation @s zx.nr_extra += #jbbonus zx.meta
+execute if score @s zx.job matches 2 if items entity @s armor.head *[custom_data~{zx:["gold_band"]}] run scoreboard players operation @e[tag=zx.nr_new,distance=0..,limit=1] zx.b22_loss = @s zx.b22_loss
+execute if score @s zx.job matches 2 if items entity @s armor.head *[custom_data~{zx:["gold_band"]}] run scoreboard players operation @s zx.b22_extra += @s zx.b22_loss
 tag @e[tag=zx.nr_new,distance=0..] remove zx.nr_new

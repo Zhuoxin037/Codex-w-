@@ -27,12 +27,12 @@ function fallendream:lib/uuid
 execute unless data storage zx:data self{ok:1b} run return fail
 
 # ② 只读检查: 冷却好没好 + 魔力 380
-data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:verdict",mana:380.0}
+data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:verdict",mana:400.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/skill/check
 
 execute if data storage manacore:out r{reason:"cooldown"} run tellraw @s [{"text":"神裁冷却中，还剩 ","color":"red"},{"nbt":"r.remaining","storage":"manacore:out"},{"text":" tick","color":"red"}]
-execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足（需要 380）","color":"red"}]
+execute if data storage manacore:out r{reason:"mana"} run tellraw @s [{"text":"魔力不足（需要 400）","color":"red"}]
 execute unless data storage manacore:out r{success:1b} run return fail
 
 # ③ 有目标吗? 6 格内一个都没有就整个不放
@@ -40,7 +40,7 @@ execute unless entity @e[type=!#fallendream:no_damage,distance=0.1..6] run tellr
 execute unless entity @e[type=!#fallendream:no_damage,distance=0.1..6] run return fail
 
 # ④ 扣魔力 -380
-data modify storage manacore:in arg set value {uuid:"",value:380.0}
+data modify storage manacore:in arg set value {uuid:"",value:400.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute if data storage manacore:out r{success:0b} run return fail
@@ -71,6 +71,15 @@ function manacore:api/damage/calc
 data modify storage zx:work vdf.dmg set from storage manacore:out r.damage
 data modify storage zx:work vdf.s2_b_dmg set value {n:0,d:1}
 data modify storage zx:work vdf.s2_b_dmg set from storage manacore:out r.s2_b_damage
+
+# ⑧b 用户 2026-12-02 定稿追加: 领域内带虚弱/缓慢/发光任一者额外一次基础攻击力 ×1 伤害
+#   (最多同时触发两种效果 -> 在 field_extra 里按效果数封顶 2)。
+data modify storage manacore:in arg set value {uuid:"",attack_mul:1.0}
+data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
+function manacore:api/damage/calc
+data modify storage zx:work vdf.extra set from storage manacore:out r.damage
+data modify storage zx:work vdf.s2_b_extra set value {n:0,d:1}
+data modify storage zx:work vdf.s2_b_extra set from storage manacore:out r.s2_b_damage
 
 # ⑨ 在"受到伤害的生物处"生成领域(宏层: NBT 里要拼施放者 UUID 的四个整数)
 data modify storage zx:work vdf.uuid set from storage zx:data self.uuid

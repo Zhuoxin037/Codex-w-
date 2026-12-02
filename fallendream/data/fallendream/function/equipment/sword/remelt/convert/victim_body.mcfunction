@@ -2,7 +2,8 @@
 # 掷一次骰子(无论如何都掷, 保持序列连续)
 function fallendream:lib/rnd
 scoreboard players operation #rm_r zx.meta = #rnd zx.meta
-scoreboard players operation #rm_r zx.meta %= #5 zx.meta
+execute if score @s zx.rm_on matches 1.. run scoreboard players operation #rm_r zx.meta %= #2 zx.meta
+execute unless score @s zx.rm_on matches 1.. run scoreboard players operation #rm_r zx.meta %= #5 zx.meta
 
 # 命中 0 且目标确实带「流火」-> 把这一只钉进 zx.rm_c(之后操作与流火是否还在无关)
 tag @e[tag=zx.rm_c] remove zx.rm_c
@@ -17,6 +18,9 @@ execute if entity @e[tag=zx.rm_c] run data modify storage zx:work ic set value {
 execute if entity @e[tag=zx.rm_c] run function fallendream:tag/unmark with storage zx:work ic
 execute if entity @e[tag=zx.rm_c] run data modify storage zx:work ic set value {target:"@e[tag=zx.rm_c]",mark:"yehuo"}
 execute if entity @e[tag=zx.rm_c] run function fallendream:tag/mark with storage zx:work ic
+# 用户 2026-12-02 定稿: 本武器附加「夜火」后同时附加等长(10 秒=200 tick)的燃烧状态。
+# ★ 玩家实体 NBT 不可写(commands.data.entity.invalid), 只对非玩家生物落燃烧。
+execute as @e[tag=zx.rm_c,type=!minecraft:player] run data merge entity @s {Fire:200s}
 execute at @e[tag=zx.rm_c] run particle minecraft:soul_fire_flame ~ ~1 ~ 0.5 0.6 0.5 0.03 16 normal
 execute at @e[tag=zx.rm_c] run playsound minecraft:block.fire.extinguish player @a ~ ~ ~ 0.6 1.6
 tag @e[tag=zx.rm_c] remove zx.rm_c

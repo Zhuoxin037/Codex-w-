@@ -37,6 +37,12 @@ $execute at $(target) if score #tier zx.meta matches 2 positioned ~-2.5 ~-2.5 ~-
 $execute at $(target) if score #tier zx.meta matches 3 positioned ~-3.5 ~-3.5 ~-3.5 run tag @e[type=!#fallendream:no_damage,dx=7.0,dy=7.0,dz=7.0] add zx.cc_aoe
 $execute at $(target) if score #tier zx.meta matches 4 positioned ~-4.5 ~-4.5 ~-4.5 run tag @e[type=!#fallendream:no_damage,dx=9.0,dy=9.0,dz=9.0] add zx.cc_aoe
 
+# ②.5 四层: 若**射中的那只**原本就处于冰冻, 使其附加「渊海」
+#   ★ 必须排在 ③ 冰冻之前 —— 冻完再判就全员"已冰冻"了（坑 123 同族: 别在改了同一状态之后求值）。
+#   ★ 用 as $(target) 再判 @s[...] —— 不能写成 `$(target)[tag=…]`, target 本身可能就是
+#     带 limit=1 的选择器, 拼出两级方括号是非法选择器（整条命令静默失败）。
+$execute if score #tier zx.meta matches 4 as $(target) if entity @s[tag=zx.freeze] run function fallendream:tag/mark {target:"@s",mark:"yuanhai"}
+
 # ③ 冰冻(1~3 层 2 秒 = 40 tick; 4 层 3 秒 = 60 tick)
 data modify storage zx:work fz set value {target:"@e[tag=zx.cc_aoe]",ticks:40}
 execute if score #tier zx.meta matches 4 run data modify storage zx:work fz.ticks set value 60

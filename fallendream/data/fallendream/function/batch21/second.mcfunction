@@ -15,6 +15,7 @@ execute if score @s zx.job matches 4 if items entity @s armor.head *[custom_data
 execute if score @s zx.job matches 1 if items entity @s armor.head *[custom_data~{zx:["still_sky"]}] run scoreboard players add #s2_want_mana zx.meta 60
 # 超限·静穹 +120(基础 60 之上再加 60)
 execute if score @s zx.job matches 1 if items entity @s armor.head *[custom_data~{zx:["still_sky"],ol:"still_sky"}] run scoreboard players add #s2_want_mana zx.meta 60
+function fallendream:batch22/stats
 function fallendream:batch21/apply_stats
 scoreboard players set @s zx.s2_ec_hp 0
 execute if items entity @s armor.chest *[custom_data~{zx:["empty_cicada"]}] run scoreboard players set @s zx.s2_ec_hp 8

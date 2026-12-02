@@ -38,7 +38,7 @@ function fallendream:lib/mana/pay
 
 # ② 魔力不足 -> 这一发不附加「电刺」: 箭不打 zx.arc_ok, hook_arrow 自然就不会
 #    给 zx.arc_arr 打标 -> hook_victim 开头那句门控直接收工。
-execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力不足 —— 这一箭无法附加「电刺」","color":"red"}]
+execute if data storage manacore:out r{success:0b} run tellraw @s [{"text":"魔力值不足","color":"red"}]
 execute if data storage manacore:out r{success:0b} run return fail
 
 # ③ 给刚射出的箭打"已付钱"标记(zx.arc_ok 只用于本次命中判定)

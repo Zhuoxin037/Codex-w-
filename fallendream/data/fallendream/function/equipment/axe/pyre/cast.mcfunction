@@ -53,8 +53,9 @@ function manacore:api/cooldown/start
 scoreboard players operation @s zx.py_x = #py_x zx.meta
 scoreboard players set @s zx.py_rdy 1
 scoreboard players set @s zx.py_d 0
+# 上一轮如果没走到 boom(比如倒计时被这次重置), 快照标签会留在怪身上 —— 顺手清掉
+tag @e[tag=zx.py_hit1] remove zx.py_hit1
 
 # ⑥ 表现
-execute at @s run particle minecraft:flame ~ ~1 ~ 0.5 0.5 0.5 0.03 18 normal
 execute at @s run playsound minecraft:item.firecharge.use player @a ~ ~ ~ 0.9 0.8
 tellraw @s [{"text":"葬火: 已放空 ","color":"dark_red"},{"score":{"name":"#py_x","objective":"zx.meta"},"color":"red"},{"text":" 点魔力, 下次攻击将引爆","color":"dark_red"}]

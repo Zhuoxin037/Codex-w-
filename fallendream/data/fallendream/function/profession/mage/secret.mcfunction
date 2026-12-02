@@ -18,3 +18,5 @@ scoreboard players operation @s zx.j_pain_sor = @s zx.j_fs_sor
 
 scoreboard players operation @s zx.j_pain_end = #now manacore.meta
 scoreboard players add @s zx.j_pain_end 160
+
+execute if score @s zx.job matches 1 if items entity @s armor.chest *[custom_data~{zx:["empty_case"]}] run execute if score @s zx.b22_empty matches 1 run function fallendream:batch22/empty_case/exit

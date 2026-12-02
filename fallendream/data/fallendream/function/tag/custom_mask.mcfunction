@@ -18,3 +18,4 @@ execute if entity @s[tag=zx.status.shenghen] if score @s zx.sh_t matches ..3 run
 execute if score @s zx.stg matches 1.. if score @s zx.stg_t matches ..3 run scoreboard players add #tag_extra zx.meta 524288
 execute if entity @s[tag=zx.rb_rainbow] if score #tag_rb_left zx.meta matches ..60 run scoreboard players add #tag_extra zx.meta 1048576
 execute if score @s zx.fcv_st matches 1.. if score @s zx.fcv_t matches ..3 run scoreboard players add #tag_extra zx.meta 2097152
+execute if entity @s[tag=zx.status.shenghen,scores={zx.sh_x=1..}] run scoreboard players add #tag_extra zx.meta 4194304

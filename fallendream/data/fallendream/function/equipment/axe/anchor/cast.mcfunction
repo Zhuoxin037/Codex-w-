@@ -88,6 +88,11 @@ data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:anchor
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 
+# ⑤.5 「渊海」（2026-11-27 联动稿）：被沉锚锁定的生物附加「渊海」。
+#   ★ 放这里而不是 ②.5 —— ②.5 在查冷却/扣蓝**之前**，空放（蓝不够、冷却中）
+#     也会把「渊海」白挂出去。到这一行说明技能已经落地了。
+execute run function fallendream:tag/mark {target:"@e[tag=zx.an_tgt,distance=0..,limit=1]",mark:"yuanhai"}
+
 # ⑥ 掷锚表现(起点)
 execute at @s run playsound minecraft:item.trident.throw player @a ~ ~ ~ 1.0 1.0
 execute at @s run particle minecraft:cloud ~ ~1 ~ 0.3 0.3 0.3 0.05 10 normal

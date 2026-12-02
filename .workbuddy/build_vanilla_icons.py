@@ -166,6 +166,15 @@ def region_glass(x, y, c):
     return 'grip'
 
 
+def region_shard(x, y, c):
+    """原版回响碎片：上尖 / 中段 / 下座"""
+    if y <= 5:
+        return 'tip'
+    if y <= 10:
+        return 'core'
+    return 'base'
+
+
 # ============================================================ 色阶
 # —— 深海的回响（已认可）—— 采自 deepsea_blade / core / guard / pendant
 RAMP_DEEPSEA = {
@@ -306,6 +315,18 @@ ACC_LOOK = [
     (lambda x, y, r, t, e: r == 'lens' and t > 0.9, '#FFFFFF'),
 ]
 
+# —— 星格 —— 采自人格/凡格/神格的三档配色（深紫碎片 + 青白星棱）
+RAMP_STAR = {
+    'tip':   [hx('#1A1430'), hx('#2E2352'), hx('#4C3A84'), hx('#6E58AE'), hx('#9E8AD2'), hx('#CEC2EE'), hx('#F6F2FF')],
+    'core':  [hx('#120E24'), hx('#221A3E'), hx('#382A62'), hx('#56428E'), hx('#7C66BC'), hx('#A796D8')],
+    'base':  [hx('#0A0814'), hx('#161228'), hx('#241E3C'), hx('#3A3258')],
+    '_default': [hx('#120E24'), hx('#56428E'), hx('#F6F2FF')],
+}
+ACC_STAR = [
+    (lambda x, y, r, t, e: r == 'core' and (x + y) == 13, '#7CD0DC'),        # 青白棱线
+    (lambda x, y, r, t, e: r == 'tip' and e and t > 0.93, '#FFFFFF'),
+]
+
 # ============================================================ 清单
 # (输出名, 模板, 区域函数, 色阶, 覆盖, 中文名, 原版对照模板, 掏空)
 def carve_sickle(x, y):
@@ -325,6 +346,7 @@ SPECS = [
     ('fallendream_apocalypse', 'book',          region_book,     RAMP_APOC,    ACC_APOC,    '启示录',         'book', None),
     ('fallendream_aurora',    'netherite_sword', region_sword_neth, RAMP_AURORA, ACC_AURORA, '极光与幻梦',    'netherite_sword', None),
     ('fallendream_look',      'spyglass',       region_glass,    RAMP_LOOK,    ACC_LOOK,    '观测镜',         'spyglass', None),
+    ('fallendream_starledger','echo_shard',     region_shard,    RAMP_STAR,    ACC_STAR,    '星格',           'echo_shard', None),
 ]
 
 
@@ -345,6 +367,7 @@ SHORT = {
     'dreamscythe_sickle': '剑', 'flameremnant_sword': '剑', 'naturewind_staff': '杖',
     'palette_palette': '杖', 'sail_staff': '杖', 'fallendream_apocalypse': '书',
     'fallendream_aurora': '剑', 'fallendream_look': '镜',
+    'fallendream_starledger': '格',
 }
 
 

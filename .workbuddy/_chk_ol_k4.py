@@ -250,7 +250,15 @@ else:
     if js.get("rewards", {}).get("function") != "fallendream:equipment/axe/draught/ol_hit":
         bad.append("draught_hit.json: rewards.function 不是 draught/ol_hit")
     if "player_hurt_entity" not in json.dumps(js):
-        bad.append("draught_hit.json: 触发条件不是 player_hurt_entity")
+        # ★ 2026-11-27 口径变更: 全包已改用「internal/attack/dispatch 逐件派发」,
+        #   进度文件统一是 trigger=impossible 的**遗留壳**(不再自动触发)。
+        #   所以判据换成"dispatch 里必须真的派发到 draught/ol_hit" —— 那才是活路径。
+        #   (原来的 player_hurt_entity 判据会永远红, 与实际运行不符。)
+        disp_p = os.path.join(FN, "internal", "attack", "dispatch.mcfunction")
+        disp = io.open(disp_p, encoding="utf-8").read() if os.path.exists(disp_p) else ""
+        if "function fallendream:equipment/axe/draught/ol_hit" not in disp:
+            bad.append("draught_hit.json: 不是 player_hurt_entity, 且 dispatch 也没派发 "
+                       "draught/ol_hit —— 平A 两条路都断了")
 
 REARM = body(texts["lib/rearm.mcfunction"])
 if "advancement revoke @a only fallendream:equipment/axe/draught_hit" not in REARM:

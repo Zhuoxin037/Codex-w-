@@ -696,3 +696,22 @@ data modify storage zx:reg layer append value {o:"zx.li_x",l:"超限法球",c:"l
 
 data modify storage zx:reg tg.rogue set value {obj:"zx.rg_tg",name:"进入 / 退出首层地图样板",fn:"fallendream:debug/tg_rogue"}
 data modify storage zx:reg menu append value {k:"rogue",n:"随机生成本层房间；原版双手地图，已探索房间变色"}
+
+data modify storage zx:reg names.plain_crown set value "头冠"
+data modify storage zx:reg names.star_pick set value "拾星"
+data modify storage zx:reg names.side_edge set value "侧锋"
+data modify storage zx:reg names.beat_on set value "让拍"
+data modify storage zx:reg names.bare_plate set value "袒露"
+data modify storage zx:reg names.quick_stride set value "疾步"
+data modify storage zx:reg names.empty_case set value "空匣"
+data modify storage zx:reg names.gold_band set value "紧箍"
+data modify storage zx:reg names.quiet_song set value "静谧"
+data modify storage zx:reg names.shared_fate set value "“同死共生”"
+data modify storage zx:reg names.outcry set value "呐喊"
+data modify storage zx:reg names.plentitude set value "充盈"
+data modify storage zx:reg names.ferry set value "摆渡"
+data modify storage zx:reg names.blood_sugar set value "血糖"
+data modify storage zx:reg names.return_sky set value "回天"
+data modify storage zx:reg names.inscription set value "铭记录"
+data modify storage zx:reg names.steadfast set value "坚定"
+data modify storage zx:reg names.link_thread set value "连接"

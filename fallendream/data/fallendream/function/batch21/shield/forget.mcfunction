@@ -5,3 +5,4 @@ function fallendream:batch21/shield/forget_go with storage zx:work s2_forget
 tag @s remove zx.s2_shield
 scoreboard players set @s zx.s2_abs 0
 scoreboard players set @s zx.s2_abs_next 0
+scoreboard players set @s zx.s2_abs_last 0

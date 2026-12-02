@@ -17,7 +17,7 @@ data modify storage zx:work a.s2_b_num set from entity @s data.zx.s2_b_dmg
 function fallendream:lib/num/plain
 
 # 目标: 领域(2 格)内的全部生物。distance=..2 既给选择器位置基准(锁维度)也是范围。
-data modify storage zx:work a.target set value "@e[type=!#fallendream:no_damage,distance=..2]"
+data modify storage zx:work a.target set value "@e[type=!#fallendream:no_damage,distance=..3]"
 data modify storage zx:work a.type set value "minecraft:player_attack"
 execute if data storage zx:config damage_type run data modify storage zx:work a.type set from storage zx:config damage_type
 
@@ -28,6 +28,16 @@ data modify storage zx:work a.u2 set from entity @s data.zx.u[2]
 data modify storage zx:work a.u3 set from entity @s data.zx.u[3]
 
 function fallendream:internal/attack/submit_dot
+
+# 用户 2026-12-02 追加: 带虚弱/缓慢/发光者额外一次基础攻击力 ×1, 最多两种效果(两次)。
+tag @e[tag=zx.vd_extra,distance=0..] remove zx.vd_extra
+execute as @e[type=!#fallendream:no_damage,distance=..3] at @s run function fallendream:equipment/sword/verdict/field_extra
+data modify storage zx:work a.num set from entity @s data.zx.extra
+data modify storage zx:work a.s2_b_num set from entity @s data.zx.s2_b_extra
+function fallendream:lib/num/plain
+data modify storage zx:work a.target set value "@e[tag=zx.vd_extra,distance=..3]"
+function fallendream:internal/attack/submit_dot
+execute if entity @e[tag=zx.vd_extra,scores={zx.vd_ne=2},distance=..3] run function fallendream:equipment/sword/verdict/extra_second
 
 # 表现: 领域里一圈缓缓上升的圣辉
 particle minecraft:end_rod ~ ~0.2 ~ 1.4 0.2 1.4 0.02 16 normal

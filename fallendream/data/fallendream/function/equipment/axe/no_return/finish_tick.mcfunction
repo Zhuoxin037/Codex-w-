@@ -27,4 +27,4 @@ tag @e[tag=zx.nr_finish_target,distance=0..] remove zx.nr_finish_target
 scoreboard players set #thp_v zx.meta 20
 scoreboard players add @s zx.thp 0
 scoreboard players operation #thp_v zx.meta += @s zx.thp
-function fallendream:lib/thp/set
+function fallendream:lib/thp/set_timed {seconds:10}

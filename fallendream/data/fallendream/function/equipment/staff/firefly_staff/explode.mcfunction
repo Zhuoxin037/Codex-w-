@@ -42,6 +42,10 @@ execute as @a[tag=zx.ub,distance=0..,limit=1] positioned ~ ~ ~ run function fall
 execute if score #ff_home zx.meta matches 1 run data modify storage zx:work ic set value {target:"@e[tag=zx.ff_hit]",mark:"liuhuo"}
 execute if score #ff_home zx.meta matches 1 run function fallendream:tag/mark with storage zx:work ic
 
+# ⑤ 文案(2026-11-27): 本轮主动第一枚直接命中的萤火 -> 该生物附加「流火」
+#   （和上面那条互不冲突: 返回萤火自己那一份照给, 这里只管"本轮第一枚"）
+execute as @a[tag=zx.ub,distance=0..,limit=1] run function fallendream:equipment/staff/firefly_staff/first_liuhuo
+
 tag @e[tag=zx.ff_hit,distance=0..] remove zx.ff_hit
 particle minecraft:glow ~ ~ ~ 0.3 0.3 0.3 0.03 12 normal
 kill @s

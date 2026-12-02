@@ -27,3 +27,10 @@ data modify storage zx:work a.s2_b_num set value {n:0,d:1}
 data modify storage zx:work a.s2_b_num set from storage manacore:out r.s2_b_damage
 function fallendream:lib/num/plain
 function fallendream:internal/attack/submit_skill
+
+# ③ 闭环(3 个星点) 且 第一轮 ⇒ 环内**吃了这记额外伤害**的那批附「白昼梦」
+#   ★ 必须排在 submit_skill **之后**: 文案是"受到额外伤害的生物", 先挂就变成
+#     "将要受伤的生物"; 而且这一发打死的那只也没必要再挂(标签随实体消亡)。
+#   ★ 名单就是上一步的 zx.weave_area(area_prepare 圈出的环内), 与额外伤害同一批。
+#   ★ 这里 @s 仍是施法者玩家 -> tag/mark 内部的 dream_check 能正常攒「回光」。
+execute if score #weave_round zx.meta matches 1 if entity @e[tag=zx.weave_area,distance=0..,limit=1] run function fallendream:tag/mark {target:"@e[tag=zx.weave_area,distance=0..]",mark:"dream"}

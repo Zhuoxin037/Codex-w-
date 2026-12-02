@@ -34,6 +34,12 @@ data modify storage zx:work a.num set from storage zx:work a.damage
 function fallendream:lib/num/plain
 function fallendream:internal/attack/submit_extra
 
+# ③.5 「噬心」（2026-11-27 联动稿）
+#   原文："箭矢命中第一个附有「噬心」的生物时，消耗其「噬心」，返还本次消耗的法球。"
+#   ★ "第一个" = 走廊里离射手最近的那只 —— one 正是按 sort=nearest 逐只走的，
+#     所以第一次遇到带噬心的兑现即可，之后靠 #pi_orb 挡住（一轮只返一颗球）。
+execute if score #pi_orb zx.meta matches 0 if entity @e[tag=zx.pi_cur,distance=0..,tag=zx.status.shixin,limit=1] run function fallendream:equipment/bow/pierce/orb_back
+
 # ④ 超限: 护甲值与护甲韧性 -30%, 持续 5 秒(重入时先撤旧的再挂, 见 strip)
 execute if score #pi_ol zx.meta matches 1 as @e[tag=zx.pi_cur,distance=0..,limit=1] run function fallendream:equipment/bow/pierce/strip
 

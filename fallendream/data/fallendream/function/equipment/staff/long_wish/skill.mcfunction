@@ -10,7 +10,7 @@ data modify storage manacore:in arg set value {uuid:"",value:500.0}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function fallendream:lib/mana/pay
 execute unless data storage manacore:out r{success:1b} run return fail
-data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:long_wish",cooldown_seconds:80.0,reduce:1b}
+data modify storage manacore:in arg set value {uuid:"",skill:"fallendream:long_wish",cooldown_seconds:70.0,reduce:1b}
 data modify storage manacore:in arg.uuid set from storage zx:data self.uuid
 function manacore:api/cooldown/start
 data modify storage manacore:in arg set value {uuid:"",id:"fallendream:long_wish",type:"long_wish",duration_seconds:16.0,data:{radius:8.0}}

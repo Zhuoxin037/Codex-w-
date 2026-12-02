@@ -4,8 +4,9 @@
 # 【执行者】玩家(由 second 逐个 as @a 调进来)
 # 【文案上写的】
 #   ① 自身魔力值上限 +240
-#   ② 自身攻击生物后有 20% 的概率对其附加「白昼梦」(事件驱动, 见 attack)
-#   ③ 附带「白昼梦」的生物受到伤害后, 有 20% 的概率时停 1 秒(同上, 见 attack)
+#   ② 自身攻击生物后有 25% 的概率对其附加「白昼梦」(事件驱动, 见 attack)
+#   ③ 附带「白昼梦」的生物受到伤害后时停 1 秒（2026-12-02 起无条件），
+#      并给施加者「基础攻击力 +2%，8 秒」（见 dream_roll / pct_up）
 #   ④ 自身 8 格内的生物时停结束后, 对其造成基础攻击力 ×2 的真实伤害(见 ts_end)
 #   ⑤ 套装(异彩 + 幻昼): 受伤后基础攻击力 +1, 持续 5 秒 —— **可叠加, 每次受伤
 #      各加一层, 不是把时间刷回去**; 攻击带「白昼梦」的生物时基础攻击力 +2,
@@ -34,6 +35,10 @@ execute if score #mr_on zx.meta matches 1 run scoreboard players set #want zx.me
 scoreboard players operation #diff zx.meta = #want zx.meta
 scoreboard players operation #diff zx.meta -= @s zx.mr_mana
 execute unless score #diff zx.meta matches 0 run function fallendream:equipment/armor/mirage/apply_mana
+
+# ③.5 基础攻击力 +2%（白昼梦时停给的）：到期或卸下腿甲都退回去
+execute if score @s zx.mr_pct matches 1.. unless score @s zx.mr_pend > #now manacore.meta run function fallendream:equipment/armor/mirage/pct_back
+execute unless score #mr_on zx.meta matches 1 if score @s zx.mr_pct matches 1.. run function fallendream:equipment/armor/mirage/pct_back
 
 # ④ 先把"到寿"的层收掉 —— 必须在算加成之前, 否则会多算一层(见 expire 顶部注释)
 function fallendream:equipment/armor/mirage/expire

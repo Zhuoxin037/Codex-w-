@@ -38,9 +38,12 @@ function fallendream:equipment/armor/eagle_hat/orb_after
 scoreboard players operation #li_over zx.meta = #li_n zx.meta
 scoreboard players operation #li_over zx.meta -= #li_fill zx.meta
 scoreboard players set #li_dur zx.meta 400
+# 用户 2026-12-02 定稿: 主动结算生成的额外法球带"强化"标记(每秒回魔 + 技能伤害)。
+scoreboard players set #li_pow zx.meta 1
 execute if score #li_over zx.meta matches 1.. run function fallendream:equipment/staff/lucid_illusion/extra
 execute if score #li_over zx.meta matches 2.. run function fallendream:equipment/staff/lucid_illusion/extra
 execute if score #li_over zx.meta matches 3.. run function fallendream:equipment/staff/lucid_illusion/extra
+scoreboard players set #li_pow zx.meta 0
 
 execute at @s run particle minecraft:end_rod ~ ~1 ~ 0.9 0.7 0.9 0.08 24 normal
 execute at @s run playsound minecraft:entity.experience_orb.pickup player @a ~ ~ ~ 0.9 1.8

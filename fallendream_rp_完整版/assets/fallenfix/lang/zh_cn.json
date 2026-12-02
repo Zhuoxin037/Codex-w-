@@ -1,0 +1,7 @@
+{
+  "death.attack.fallendream.forest_impact": "%1$s 倒在梦境的重击下",
+  "death.attack.fallendream.forest_impact.player": "%1$s 在与 %2$s 交战时倒下了",
+  "death.attack.fallendream.forest_impact.item": "%1$s 被 %2$s 用 %3$s 击倒了",
+  "death.attack.mob.player": "%1$s 在与 %2$s 交战时倒下了",
+  "death.attack.mob.item": "%1$s 被 %2$s 用 %3$s 击倒了"
+}

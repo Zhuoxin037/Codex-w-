@@ -1,5 +1,7 @@
+data remove storage zx:work ub
 data modify storage zx:work ub set from entity @s data
 execute unless entity @s[tag=zx.j_sleep_ward] run function fallendream:profession/twin/protect_sleep
+execute unless data storage zx:work ub.owner run function fallendream:batch22/proxy/read
 function fallendream:lib/u_by
 execute unless entity @a[tag=zx.ub,scores={zx.job=4,zx.j_form=1}] run function fallendream:profession/twin/body_offline
 execute unless entity @a[tag=zx.ub,scores={zx.job=4,zx.j_form=1}] run return 0

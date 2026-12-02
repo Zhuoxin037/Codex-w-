@@ -23,4 +23,5 @@ execute store result score #bw_after zx.meta run data get entity @s Health 1000
 scoreboard players operation #bw_x zx.meta = #bw_before zx.meta
 scoreboard players operation #bw_x zx.meta -= #bw_after zx.meta
 execute if score #bw_x zx.meta matches 1.. run function fallendream:equipment/armor/bulwark/boost
+execute if score #bw_x zx.meta matches 1.. at @s rotated ~ 0 run function fallendream:equip/fx/bulwark/veil
 scoreboard players operation @s zx.bw_hp = #bw_after zx.meta

@@ -46,7 +46,13 @@ $tag @e[type=!#fallendream:no_damage,distance=..$(rng)] add zx.pal_c
 #     ★ 同一口径的另一处参考: color_hit 记 zx.pal_hit 时用的也是计分项(#pal_id zx.meta)。
 $scoreboard players set #pal_self zx.meta $(id)
 execute as @e[tag=zx.pal_c,distance=0..] if score @s zx.pal_hit = #pal_self zx.meta run tag @s remove zx.pal_c
-tag @e[tag=zx.pal_c,distance=0..,sort=nearest,limit=1] add zx.pal_t
+#   ⓪红色优先(2026-11-27 合稿): 带红(c 或 c2 = 1)的色彩**先挑带「流火」的**, 没有才退回最近的一只。
+#     ★ 两条 data 判据是"或"关系(两个色槽任一是红), 都命中时只是把同一只再 add 一次, 无害;
+#     ★ 最后那条 unless 是"没挑到红色优先目标"时的兜底 —— 不能写成 if/else,
+#       因为"带红但圈内没有流火目标"也必须落到普通挑选。
+execute if data entity @s data.zx.pal{c:1} run tag @e[tag=zx.pal_c,distance=0..,tag=zx.status.liuhuo,sort=nearest,limit=1] add zx.pal_t
+execute if data entity @s data.zx.pal{c2:1} run tag @e[tag=zx.pal_c,distance=0..,tag=zx.status.liuhuo,sort=nearest,limit=1] add zx.pal_t
+execute unless entity @e[tag=zx.pal_t,distance=0..,limit=1] run tag @e[tag=zx.pal_c,distance=0..,sort=nearest,limit=1] add zx.pal_t
 tag @e[tag=zx.pal_c,distance=0..] remove zx.pal_c
 
 # ④ 朝目标飞(每刻 0.35 格); 进 1.5 格就结算

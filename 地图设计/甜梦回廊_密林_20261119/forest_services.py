@@ -288,7 +288,9 @@ def market(root, base, mc):
        f"execute unless data storage {RUN} stone.id run return run " + say("主手拿着要超限的装备。", "yellow"),
        f"function {FN}black/buy_stone with storage {RUN} stone")
     mc("black/buy_stone",
-       '$execute unless data storage zx:config oldef."$(id)" run return run ' + say("这件装备没有专用超限石。","yellow"),
+       # 守卫看 olstone 而不是 oldef：oldef 可能留着已裁掉的条目（存档级持久化），
+       # 那些 id 没有 overlimit/item/<id>.mcfunction，给了钱也没石头。
+       '$execute unless data storage zx:config olstone."$(id)" run return run ' + say("这件装备没有专用超限石。","yellow"),
        '$execute if items entity @s weapon.mainhand *[minecraft:custom_data~{ol:"$(id)"}] run return run ' +
        say("这件装备已经超限。", "yellow"),
        f"execute store result score #black_paid sd.floor run function {FN}black/pay {price_record(6, pay=True)}",

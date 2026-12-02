@@ -21,6 +21,11 @@
 execute if score @s zx.ld_end <= #now manacore.meta run function fallendream:equipment/bow/lucid_dream/hit_extra_end
 execute unless entity @s[tag=zx.ld_mark] run return 0
 
+# ①b 用户 2026-12-02 定稿: 召唤术阵后每 3 秒(60 刻)给被标记生物附加一次「白昼梦」。
+scoreboard players operation #ld_per zx.meta = #now manacore.meta
+scoreboard players operation #ld_per zx.meta %= #60 zx.meta
+execute if score #ld_per zx.meta matches 0 run function fallendream:equipment/bow/lucid_dream/hit_extra_periodic
+
 # ② 漫彩期间被挂了「白昼梦」-> 消耗它 + 持续时间延长 X 秒
 #    X = @s zx.ld_x(触发时存下的梦回层数); 延长 = X*20 tick
 execute if entity @s[tag=zx.status.dream] run function fallendream:equipment/bow/lucid_dream/hit_extra_dream

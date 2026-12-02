@@ -56,3 +56,6 @@ scoreboard players operation @s zx.pf_cd = #now manacore.meta
 scoreboard players add @s zx.pf_cd 160
 execute at @s run particle minecraft:flame ~ ~1 ~ 0.3 0.4 0.3 0.02 10 normal
 execute at @s run tag @e[tag=zx.pf_src,distance=0..] remove zx.pf_src
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/purge_fire/ripple

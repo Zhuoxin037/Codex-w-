@@ -21,13 +21,16 @@ def combat(p):
         f"$function {T}fool/battle {{cell:$(cell)}}",
         f"execute if data storage {S} card{{id:1}} run function {T}combat/buff",
         f'$execute if data storage {S} card{{id:2}} positioned $(x).5 81 $(z).5 run function {T}love/begin',
-        f'$execute if data storage {S} card{{id:3}} positioned $(x) 81 $(z) align xyz run function {T}tower/build')
+        f'$execute if data storage {S} card{{id:3}} positioned $(x) 81 $(z) align xyz run function {T}tower/build',
+        f'execute if score #card {M} matches 4..22 run function {T}arc/start with storage {R} current')
     p.ft("combat/tick",
         f"execute if score #armed {M} matches 0 run return 0",
         f"execute if data storage {S} card{{id:1}} run return run function {T}combat/buff",
         f"execute if data storage {S} card{{id:2}} run return run function {T}love/tick",
-        f"execute if data storage {S} card{{id:3}} run function {T}tower/tick")
+        f"execute if data storage {S} card{{id:3}} run function {T}tower/tick",
+        f"execute if score #card {M} matches 4..22 run function {T}arc/tick")
     p.ft("combat/clear",
+        f"execute if entity @e[tag=ft.center,distance=0..] run function {T}arc/clear",
         f"scoreboard players set #armed {M} 0",
         f"scoreboard players set #attack {M} 100",
         "tag @a[tag=ft.link_player] remove ft.link_player",

@@ -34,6 +34,13 @@ data modify storage zx:in arg.s2_b_damage set value {n:0,d:1}
 data modify storage zx:in arg.s2_b_damage set from storage zx:work frc.s2_b_dmg2
 execute if entity @e[tag=zx.frc_thaw,distance=0..,limit=1] run function fallendream:internal/attack/api_skill
 
+# ④.5 ★ 同时命中"已冻"和"未冻"两拨时, 给未冻的那拨附「渊海」★
+#   文案:"若同时命中已冰冻和未冰冻的生物，则使最近的未冰冻受击者附加「渊海」。"
+#   超限:"…则使未冰冻受击者附加「渊海」。"(全部)
+#   ★ 必须排在 ⑤ 冰冻**之前** —— 文案顺序是"先附渊海、再冰冻"。
+#   ★ 两拨都得非空才算"同时命中"; 只有一拨时整段不发生。
+execute if entity @e[tag=zx.frc_thaw,distance=0..,limit=1] if entity @e[tag=zx.frc_cold,distance=0..,limit=1] run function fallendream:equipment/axe/frost_carve/ol_sea
+
 # ⑤ 没冻的: 冰冻 1 秒(= 20 刻) / 超限 3 秒(= 60 刻)
 #   lib/freeze 要宏参数 {target, ticks}; target 可以直接给范围选择器(内部 execute as 逐个处理)
 #   ★ 刻数从 zx:work frc.icz 取(cast ⑦.5 按是否超限写好), 不要在这里再判一次物品

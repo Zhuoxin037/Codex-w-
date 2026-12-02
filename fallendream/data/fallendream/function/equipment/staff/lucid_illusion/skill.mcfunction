@@ -35,7 +35,7 @@ function manacore:api/cooldown/start
 
 # ① 消耗全部法球（上限内的 + 额外的）
 function fallendream:equipment/armor/eagle_hat/orb_before
-scoreboard players set @s zx.j_orb 0
+function fallendream:batch22/mage/spend_all
 function fallendream:equipment/armor/eagle_hat/orb_after
 scoreboard players set @s zx.li_e1 0
 scoreboard players set @s zx.li_e2 0

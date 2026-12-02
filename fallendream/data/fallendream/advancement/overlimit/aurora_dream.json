@@ -1,0 +1,21 @@
+{
+    "criteria": {
+        "aurora_dream": {
+            "trigger": "consume_item",
+            "conditions": {
+                "item": {
+                    "predicates": {
+                        "minecraft:custom_data": {
+                            "zx": [
+                                "ol_aurora_dream"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "rewards": {
+        "function": "fallendream:overlimit/apply/aurora_dream"
+    }
+}

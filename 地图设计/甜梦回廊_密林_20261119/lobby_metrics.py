@@ -168,7 +168,7 @@ def dummy_stats(mc, i, pos):
        f"execute unless data storage {STORE} {ref}.uuid run function {sub}remember")
     mc(path+"remember",
        "data modify storage zx:work nh_snapshot.UUID set from entity @s UUID",
-       "function sweetdream:lib/entity_uuid/build",
+       "function fallendream:lib/entity_uuid/build",
        f"data modify storage {STORE} {ref} set from storage zx:work native_uuid")
     mc(path+"sample",
        f"execute store result score #current {OBJ} run data get entity @s Health 1000",
@@ -206,8 +206,8 @@ def dummy_stats(mc, i, pos):
        f"execute store result entity @s Health float 0.001 run scoreboard players get #recovered {OBJ}",
        f"function {sub}sample",
        # Native hit detection and floating numbers also compare against saved health.
-       "function sweetdream:internal/native/stamp",
-       "function sweetdream:lib/damage_text/sample")
+       "function fallendream:internal/native/stamp",
+       "function fallendream:lib/damage_text/sample")
     # The rolling sum batches hits from the same tick. The last-hit readout
     # still changes at each separate damage callback.
     mc(path+"merge",

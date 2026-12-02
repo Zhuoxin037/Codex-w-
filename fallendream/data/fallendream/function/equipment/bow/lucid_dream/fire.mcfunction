@@ -27,8 +27,14 @@ execute store result score #ld_com zx.meta run data get storage zx:work ld.snap.
 execute if score #ld_isDream zx.meta matches 1 if score #ld_com zx.meta matches 3.. run function fallendream:equipment/bow/lucid_dream/big with storage zx:work ld
 execute if score #ld_isDream zx.meta matches 1 if score #ld_com zx.meta matches 3.. run return 0
 
-# ④ 普通情况: 是白昼梦 或 时停 -> 梦回 +1(上限 5)
-execute unless score #ld_isDream zx.meta matches 1 unless score #ld_isStop zx.meta matches 1 run return 0
+# ④ 用户 2026-12-02 定稿: 未附「白昼梦」的命中目标直接附加白昼梦(由射手施加)。
+#    ★ 先补 do 标签再调用 tag/mark: 宏 $(target) 要在"以射手身份执行"时仍能锁定这只生物。
+execute if score #ld_isDream zx.meta matches 0 run tag @e[tag=zx.ld_v,limit=1] add zx.ld_do
+data modify storage zx:work ic set value {target:"@e[tag=zx.ld_do,limit=1]",mark:"dream"}
+$execute as $(shooter) if entity @e[tag=zx.ld_do,limit=1] run function fallendream:tag/mark with storage zx:work ic
+tag @e[tag=zx.ld_do] remove zx.ld_do
+
+# ④b 普通情况: 射中了(刚附上)白昼梦 / 时停的生物 -> 梦回 +1(上限 5)
 $execute as $(shooter) run scoreboard players add @s zx.ld_dream 1
 $execute as $(shooter) if score @s zx.ld_dream matches 6.. run scoreboard players set @s zx.ld_dream 5
 

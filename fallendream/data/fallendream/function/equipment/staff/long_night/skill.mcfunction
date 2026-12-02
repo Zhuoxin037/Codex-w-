@@ -72,3 +72,6 @@ execute at @s run playsound minecraft:entity.evoker.cast_spell player @a ~ ~ ~ 1
 execute at @s run particle minecraft:reverse_portal ~ ~0.6 ~ 4.0 0.6 4.0 0.08 90 normal
 execute at @s run particle minecraft:soul_fire_flame ~ ~0.5 ~ 4.4 0.4 4.4 0.02 40 normal
 tellraw @s [{"text":"长夜：夜原降临","color":"dark_purple"}]
+
+# [特效] 按机制接入（精器/秘器）
+execute at @s rotated ~ 0 run function fallendream:equip/fx/long_night/sigil

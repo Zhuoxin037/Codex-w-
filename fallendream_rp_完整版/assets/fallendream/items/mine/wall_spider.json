@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fallendream:item/mine/wall_spider"
+  },
+  "hand_animation_on_swap": false
+}

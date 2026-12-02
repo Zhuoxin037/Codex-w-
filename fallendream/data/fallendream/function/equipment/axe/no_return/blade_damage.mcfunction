@@ -13,3 +13,7 @@ data modify storage zx:work a.s2_b_num set value {n:0,d:1}
 data modify storage zx:work a.s2_b_num set from storage manacore:out r.s2_b_damage
 function fallendream:lib/num/plain
 function fallendream:internal/attack/submit_skill
+# ②.5 每次进入「不归」后的**第一道**血刃: 被它打到的生物附「噬心」
+#   ★ zx.nr_count 在 cast 里清零, 本文件首行 +1 ⇒ 第一道时正好是 1。
+#   ★ 排在这之后(文档:"血刃时对造成了伤害的生物附加"), 打在伤害结算后。
+execute if score @s zx.nr_count matches 1 if entity @e[tag=zx.nr_target,distance=0..] run function fallendream:tag/mark {target:"@e[tag=zx.nr_target,distance=0..]",mark:"shixin"}

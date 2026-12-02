@@ -5137,7 +5137,8 @@ for _hk, _hp in functions.items():
             # @s from execute summon. Keep rejecting player-capable targets.
             _npc = re.search(r'entity\s+@(?:e|s)\[([^]]+)\]', _hl)
             _typed = re.search(r'(?:^|,)type=(?:minecraft:)?([a-z_]+)(?:,|$)', _npc.group(1)) if _npc else None
-            if _typed and _typed.group(1) != 'player':
+            _nonplayer = _npc and re.search(r'(?:^|,)type=!(?:minecraft:)?player(?:,|$)', _npc.group(1))
+            if _nonplayer or (_typed and _typed.group(1) != 'player'):
                 continue
             R['regress'].append((_hp, _hi,
                 '★写实体 Health★ —— 原版禁止用命令改**玩家** NBT(`/data` / `/execute store` 抛 '

@@ -58,5 +58,5 @@ scoreboard players set @s zx.bd_paid 1
 scoreboard players set @s zx.bd_mode 2
 
 # ⑤ 表现: 弹药化掉的那只影炸开一团魂火
-execute at @s run particle minecraft:soul ~ ~1.2 ~ 0.6 0.6 0.6 0.05 24 normal
+execute at @s rotated ~ 0 run function fallendream:equip/fx/burst_dawn/lance
 execute at @s run playsound minecraft:entity.breeze.wind_burst player @a ~ ~ ~ 0.7 1.3

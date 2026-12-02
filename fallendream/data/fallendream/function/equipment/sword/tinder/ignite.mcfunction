@@ -17,3 +17,6 @@ execute store result score #td_f zx.meta run data get entity @s Fire
 
 # Fire <= 0 = 未处于燃烧状态 -> 点燃 5 秒(100 tick)
 execute if score #td_f zx.meta matches ..0 run data merge entity @s {Fire:100s}
+# 顺手记一笔"这只原本是没烧的" —— 文案的「流火」只给未燃烧的那批, 点着之后就分不出来了
+#   ★ 快照标签由 burn/victim_body 用完就摘。
+execute if score #td_f zx.meta matches ..0 run tag @s add zx.td_ign
